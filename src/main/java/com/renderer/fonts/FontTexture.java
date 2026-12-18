@@ -14,6 +14,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class FontTexture {
+    // Glyphs are drawn this large so that they stay sharp on high-density screens.
+    private static final int ATLAS_POINTS = 96;
+    private static final int PADDING = 8;
+
+    private float scale;
     private Font font;
     private String charSetName;
     private Map<Character, CharInfo> charMap;
@@ -23,7 +28,8 @@ public class FontTexture {
     private int width, height;
 
     public FontTexture(Font font, String charSetName) {
-        this.font = font;
+        this.scale = (float) ATLAS_POINTS / font.getSize();
+        this.font = font.deriveFont((float) ATLAS_POINTS);
         this.charSetName = charSetName;
         this.charMap = new HashMap<>();
 
@@ -32,7 +38,7 @@ public class FontTexture {
     }
 
     public float getWidthOf(char c) {
-        return charMap.get(c).getWidth();
+        return charMap.get(c).getWidth() / scale;
     }
 
     public float getLineHeight() {
@@ -78,16 +84,17 @@ public class FontTexture {
         int rowLength = (int)Math.sqrt(allChars.length()) + 1;
         this.width = 0;
         this.height = fontMetrics.getHeight();
-        this.lineHeight = fontMetrics.getHeight();
+        this.lineHeight = fontMetrics.getHeight() / scale;
         int x = 0;
         int y = 0;
         for (char c : allChars.toCharArray()) {
             // Get the size for each character and update the global image size
-            CharInfo charInfo = new CharInfo(x, y, fontMetrics.charWidth(c), fontMetrics.getHeight());
+            CharInfo charInfo = new CharInfo(x, y, fontMetrics.charWidth(c), fontMetrics.getHeight(),
+                    fontMetrics.getDescent());
             charMap.put(c, charInfo);
-            width = Math.max(x + fontMetrics.charWidth(c), width);
+            width = Math.max(x + fontMetrics.charWidth(c) + PADDING, width);
 
-            x += charInfo.getWidth();
+            x += charInfo.getWidth() + PADDING;
             if (x > fontMetrics.getFont().getSize() * rowLength) {
                 x = 0;
                 y += fontMetrics.getHeight() * 1.4f;
@@ -112,6 +119,13 @@ public class FontTexture {
         }
         g2D.dispose();
 
+        // Keep transparent pixels white too, or smoothing gives letters dark edges.
+        for (int py = 0; py < img.getHeight(); py++) {
+            for (int px = 0; px < img.getWidth(); px++) {
+                img.setRGB(px, py, img.getRGB(px, py) | 0x00FFFFFF);
+            }
+        }
+
         // Uncomment for testing purposes if you need to check if font is generating properly
 //        try {
 //            File file =  new java.io.File("temp.png");
@@ -122,5 +136,6 @@ public class FontTexture {
 //        }
 
         this.texture = new Texture(img, true);
+        this.texture.smooth();
     }
 }

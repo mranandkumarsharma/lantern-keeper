@@ -24,6 +24,7 @@ public class Button extends JComponent {
     private boolean active = false;
     private Sprite sprite;
     private GameObject objToCopy;
+    private String name = "";
 
     public Button(Sprite sprite, Vector2f position, Vector2f size, GameObject objToCopy) {
         super();
@@ -36,9 +37,17 @@ public class Button extends JComponent {
         this.objToCopy = objToCopy;
     }
 
+    public Button(Sprite sprite, Vector2f position, Vector2f size, GameObject objToCopy, String name) {
+        this(sprite, position, size, objToCopy);
+        this.name = name;
+    }
+
     @Override
     public void update(double dt) {
         this.hot = mouseInButton();
+        if (hot && visible) {
+            ((LevelEditorScene) Window.getScene()).hint(name, 0);
+        }
 
         if (!active && hot && visible) {
             if (MouseListener.mouseButtonDown(GLFW_MOUSE_BUTTON_1)) {

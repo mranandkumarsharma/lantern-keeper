@@ -30,9 +30,9 @@ public class Constants {
     // =========================================================================
     // GUI Colors
     // =========================================================================
-    public static final Vector4f BG_COLOR = new Vector4f(0.0f, 0.0f, 0.0f, 0.5f);
-    public static final Vector4f TITLE_BG_COLOR = new Vector4f(0.0f, 0.0f, 0.0f, 1.0f);
-    public static final Vector4f BUTTON_COLOR = new Vector4f(0.0f, 0.0f, 0.0f, 1.0f);
+    public static final Vector4f BG_COLOR = new Vector4f(0.07f, 0.09f, 0.18f, 0.82f);
+    public static final Vector4f TITLE_BG_COLOR = new Vector4f(0.07f, 0.09f, 0.18f, 1.0f);
+    public static final Vector4f BUTTON_COLOR = new Vector4f(0.16f, 0.21f, 0.40f, 1.0f);
     public static final Vector4f ACTIVE_TAB = new Vector4f(0.26f, 0.59f, 0.98f, 1.00f);
     public static final Vector4f HOT_TAB = new Vector4f(0.26f, 0.59f, 0.98f, 0.80f);
     public static final Vector4f COLOR_CLEAR = new Vector4f(0.0f, 0.0f, 0.0f, 0.0f);
@@ -55,6 +55,6 @@ public class Constants {
     public static final Vector2f TAB_TITLE_PADDING = new Vector2f(10, 3);
     public static final Vector2f MARGIN = new Vector2f(4, 0);
 
-    public static final FontTexture DEFAULT_FONT_TEXTURE = new FontTexture(new Font("Arial", Font.PLAIN, 12), "US-ASCII");
+    public static final FontTexture DEFAULT_FONT_TEXTURE = new FontTexture(new Font("Arial", Font.BOLD, 12), "US-ASCII");
     public static final FontTexture LARGE_FONT_TEXTURE = new FontTexture(new Font("Arial", Font.PLAIN, 36), "US-ASCII");
 }

@@ -13,6 +13,7 @@ public class MouseListener {
     private Vector2f position = new Vector2f();
     private boolean mouseButtonPressed[] = new boolean[4];
     private boolean isDragging;
+    private boolean clicked;
 
     private double deviceX, deviceY;
     private Vector4f screenPosCoords = new Vector4f();
@@ -40,6 +41,7 @@ public class MouseListener {
     public static void mouseButtonCallback(long window, int button, int action, int mods) {
         if (action == GLFW_PRESS) {
             get().mouseButtonPressed[button] = true;
+            if (button == 0) get().clicked = true;
         } else if (action == GLFW_RELEASE) {
             get().mouseButtonPressed[button] = false;
             get().isDragging = false;
@@ -60,6 +62,7 @@ public class MouseListener {
     }
 
     public static void endFrame() {
+        get().clicked = false;
         get().scrollX = 0;
         get().scrollY = 0;
         get().lastX = get().xPos;
@@ -103,6 +106,18 @@ public class MouseListener {
         get().screenPosCoords2.y = get().screenPosCoords.y;
         return get().screenPosCoords2;
     }
+    /** True only on the step in which the left button went down. */
+    public static boolean mouseClicked() {
+        return get().clicked;
+    }
+
+    /** Native dialogs swallow the button release, so forget what was held. */
+    public static void releaseButtons() {
+        java.util.Arrays.fill(get().mouseButtonPressed, false);
+        get().isDragging = false;
+        get().clicked = false;
+    }
+
     public static boolean mouseButtonDown(int button) {
         return get().mouseButtonPressed[button];
     }

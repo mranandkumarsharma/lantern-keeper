@@ -17,7 +17,7 @@ public class Fireball extends Component {
 
     @Override
     public void start() {
-        if (gameObject.getComponent(Rigidbody.class).velocity.x < 0) {
+        if (gameObject.getComponent(Rigidbody.class).acceleration.x < 0) {
             goingRight = false;
         }
     }
@@ -33,7 +33,7 @@ public class Fireball extends Component {
     @Override
     public void collision(Collision coll) {
         if (coll.side == Collision.CollisionSide.BOTTOM) {
-            this.gameObject.getComponent(Rigidbody.class).velocity.y = 400f;
+            this.gameObject.getComponent(Rigidbody.class).velocity.y = 200f;
         } else if (coll.side == Collision.CollisionSide.RIGHT && goingRight) {
             goingRight = false;
             this.gameObject.getComponent(Rigidbody.class).acceleration.x *= -1;

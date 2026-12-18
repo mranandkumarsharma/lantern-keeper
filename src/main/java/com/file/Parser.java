@@ -32,25 +32,16 @@ public class Parser {
         }
         offset = 0;
         line = 1;
+        bytes = new byte[0];
 
-        try {
-            ZipFile zipFile = new ZipFile("assets/levels/" + filename + ".level");
-            ZipEntry jsonFile = zipFile.getEntry(filename + ".json");
-            InputStream stream = zipFile.getInputStream(jsonFile);
-
-            // Read input stream into a byte array
-            byte[] finalBytes = new byte[0];
-            while (stream.available() != 0) {
-                byte[] byteBuffer = new byte[stream.available()];
-                stream.read(byteBuffer);
-                finalBytes = Util.combine(finalBytes, byteBuffer);
+        try (ZipFile zipFile = new ZipFile(tmp)) {
+            // Use the only entry, so a renamed level file still opens.
+            ZipEntry jsonFile = zipFile.stream().findFirst().orElseThrow(() -> new IOException("empty archive"));
+            try (InputStream stream = zipFile.getInputStream(jsonFile)) {
+                bytes = stream.readAllBytes();
             }
-            Parser.bytes = finalBytes;
-
-            stream.close();
         } catch (IOException e) {
-            e.printStackTrace();
-            System.exit(-1);
+            System.err.println("Could not read level " + tmp + ": " + e.getMessage());
         }
     }
 
@@ -264,18 +255,10 @@ public class Parser {
         switch (componentTitle) {
             case "Button":
                 return Button.deserialize();
-            case "FileExplorerButton":
-                return FileExplorerButton.deserialize();
-            case "SaveLevelButton":
-                return SaveLevelButton.deserialize();
             case "ZIndexButton":
                 return ZIndexButton.deserialize();
             case "LineBreak":
                 return LineBreak.deserialize();
-            case "NewLevelButton":
-                return NewLevelButton.deserialize();
-            case "TestLevelButton":
-                return TestLevelButton.deserialize();
             case "ButtonQuestionBlock":
                 return ButtonQuestionBlock.deserialize();
             default:

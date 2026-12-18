@@ -37,7 +37,7 @@ public class Pipe extends Component {
         this.id = id;
         this.isEntrance = isEntrance;
         this.type = type;
-        if (this.id > NUM_PIPES) {
+        if (this.id >= NUM_PIPES) {
             NUM_PIPES = this.id + 1;
         }
     }
@@ -47,7 +47,7 @@ public class Pipe extends Component {
         this.id = id;
         this.otherPipeId = otherPipeId;
         this.type = type;
-        if (this.id > NUM_PIPES) {
+        if (this.id >= NUM_PIPES) {
             NUM_PIPES = this.id + 1;
         }
     }
@@ -97,6 +97,7 @@ public class Pipe extends Component {
         PlayerController playerController = coll.gameObject.getComponent(PlayerController.class);
         if (playerController != null) {
             if (otherPipe == null) findOtherPipe();
+            if (otherPipe == null) return; // no exit linked yet
             Pipe other = otherPipe.getComponent(Pipe.class);
             if (coll.side == Collision.CollisionSide.TOP && this.type == 1 && (KeyListener.isKeyPressed(GLFW_KEY_DOWN) || KeyListener.isKeyPressed(GLFW_KEY_S))) {
                 teleport(playerController, other);
@@ -124,6 +125,12 @@ public class Pipe extends Component {
         } else if (pipe.type == 2) {
             player.gameObject.transform.position.x = pipe.gameObject.transform.position.x + pipe.gameObject.transform.scale.x;
             player.gameObject.transform.position.y = pipe.gameObject.transform.position.y;
+        }
+
+        // An exit behind the screen would leave the player outside it.
+        Camera camera = Window.getScene().camera;
+        if (player.gameObject.transform.position.x < camera.position().x) {
+            camera.position().x = Math.max(0, player.gameObject.transform.position.x - Constants.CAMERA_OFFSET_X);
         }
     }
 
@@ -164,7 +171,7 @@ public class Pipe extends Component {
 
     @Override
     public Component copy() {
-        return new Pipe(isEntrance, this.type, this.id);
+        return new Pipe(isEntrance, this.type, this.id, this.otherPipeId);
     }
 
     @Override

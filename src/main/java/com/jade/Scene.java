@@ -174,6 +174,10 @@ public abstract class Scene {
     }
 
     public void export(String filename) {
+        export(filename, LevelTemplate.difficultyOf(filename));
+    }
+
+    void export(String filename, String difficulty) {
         try {
             FileOutputStream fos = new FileOutputStream("assets/levels/" + filename + ".level");
             ZipOutputStream zos = new ZipOutputStream(fos);
@@ -193,6 +197,7 @@ public abstract class Scene {
             }
 
             zos.closeEntry();
+            zos.setComment(difficulty);
             zos.close();
             fos.close();
         } catch(IOException e) {

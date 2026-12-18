@@ -1,5 +1,6 @@
 package com.renderer;
 
+import static org.lwjgl.opengl.GL12.GL_CLAMP_TO_EDGE;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL12;
 
@@ -94,6 +95,17 @@ public class Texture {
         }
 
         stbi_image_free(image);
+    }
+
+    /** Smooth scaling, for text. Sprites stay pixelated. */
+    public void smooth() {
+        glBindTexture(GL_TEXTURE_2D, texID);
+        glGenerateMipmap(GL_TEXTURE_2D);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glBindTexture(GL_TEXTURE_2D, 0);
     }
 
     public void bind() {

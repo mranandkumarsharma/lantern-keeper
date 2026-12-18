@@ -9,20 +9,23 @@ public class CharInfo {
 
     private final int width;
     private final int height;
+    private final int descent;
 
     private Vector2f[] texCoords = new Vector2f[4];
 
-    public CharInfo(int sourceX, int sourceY, int width, int height) {
+    public CharInfo(int sourceX, int sourceY, int width, int height, int descent) {
+        this.descent = descent;
         this.sourceX = sourceX;
         this.sourceY = sourceY;
         this.width = width;
         this.height = height;
     }
 
+    // sourceY is the baseline, so the cell reaches "descent" below it (g, p, y).
     public void makeTexCoords(int overallWidth, int overallHeight) {
         float normalWidth = (float)width / (float)overallWidth;
         float normalHeight = (float)height / (float)overallHeight;
-        Vector2f topLeft = new Vector2f((float)sourceX / (float)overallWidth, (float)(sourceY - height) / (float)overallHeight);
+        Vector2f topLeft = new Vector2f((float)sourceX / (float)overallWidth, (float)(sourceY - height + descent) / (float)overallHeight);
         Vector2f topRight = new Vector2f(topLeft.x + normalWidth, topLeft.y);
         Vector2f bottomLeft = new Vector2f(topLeft.x, topLeft.y + normalHeight);
         Vector2f bottomRight = new Vector2f(topLeft.x + normalWidth, topLeft.y + normalHeight);

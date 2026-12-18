@@ -68,6 +68,7 @@ public class BoxBounds extends Bounds {
         this.calculateCenter();
 
         if (isStatic) {
+            shouldCheckTop = shouldCheckBottom = shouldCheckLeft = shouldCheckRight = true;
             // Figure out if static blocks have blocks above, below, right, or left of them
             // to avoid 'catching' on edges
             Tuple<Integer> gridCoords = gameObject.getGridCoords().copy();

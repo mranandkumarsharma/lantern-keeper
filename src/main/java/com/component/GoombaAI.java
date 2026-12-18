@@ -45,17 +45,18 @@ public class GoombaAI extends Component {
 
     @Override
     public void collision(Collision coll) {
+        if (isDead) return;
         if (coll.side == Collision.CollisionSide.LEFT) {
             if (coll.gameObject.getComponent(PlayerController.class) != null) coll.gameObject.getComponent(PlayerController.class).damage();
-            if (coll.gameObject.getComponent(PlayerController.class) != null && coll.gameObject.getComponent(PlayerController.class).type == PlayerType.STAR) die(false);
+            if (coll.gameObject.getComponent(PlayerController.class) != null && coll.gameObject.getComponent(PlayerController.class).hasStarPower()) die(false);
 
             goingLeft = false;
         } else if (coll.side == Collision.CollisionSide.TOP && coll.gameObject.getComponent(PlayerController.class) != null) {
-            coll.gameObject.getComponent(Rigidbody.class).acceleration.y = 7000;
+            coll.gameObject.getComponent(PlayerController.class).bounce();
             die(true);
         } else if (coll.side == Collision.CollisionSide.RIGHT) {
             if (coll.gameObject.getComponent(PlayerController.class) != null) coll.gameObject.getComponent(PlayerController.class).damage();
-            if (coll.gameObject.getComponent(PlayerController.class) != null && coll.gameObject.getComponent(PlayerController.class).type == PlayerType.STAR) die(false);
+            if (coll.gameObject.getComponent(PlayerController.class) != null && coll.gameObject.getComponent(PlayerController.class).hasStarPower()) die(false);
 
             goingLeft = true;
         }

@@ -1,7 +1,11 @@
 package com.jade;
 
+import static org.lwjgl.openal.AL10.*;
+
 import com.util.Constants;
 import com.util.Time;
+
+import java.util.prefs.Preferences;
 import org.joml.Vector4f;
 import org.lwjgl.Version;
 import org.lwjgl.glfw.GLFWErrorCallback;
@@ -34,12 +38,18 @@ public class Window {
 
     public boolean isRunning = false;
 
-    public static void framebufferSizeCallback(long window, int width, int height) {
+    /** Game logic advances in steps of this length whatever the screen's refresh rate. */
+    public static final float STEP = 1 / 60f;
+    private double unsimulated = 0;
+    private int sceneAfterLevel = 3;
+    private final Preferences preferences = Preferences.userRoot().node("super-mario");
+    private boolean soundOn = preferences.getBoolean("sound", true);
+
+    public static void windowSizeCallback(long window, int width, int height) {
         Window.getWindow().setWidth(width);
         Window.getWindow().setHeight(height);
         Window.getWindow().setAspect(width / height);
         if (Window.getScene() != null) {
-            glViewport(0, 0, width, height);
             Window.getScene().camera.adjustPerspective();
         }
     }
@@ -80,6 +90,11 @@ public class Window {
         glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE); // the window will stay hidden after creation
         glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE); // the window will be resizable
         glfwWindowHint(GLFW_MAXIMIZED, GLFW_TRUE);
+        // macOS only offers modern OpenGL as a forward-compatible core profile.
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+        glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
 
         // Create the window
         glfwWindow = glfwCreateWindow(this.width, this.height, this.title, NULL, NULL);
@@ -92,11 +107,15 @@ public class Window {
                 glfwSetWindowShouldClose(window, true); // We will detect this in the rendering loop
         });
 
-        glfwSetFramebufferSizeCallback(glfwWindow, Window::framebufferSizeCallback);
+        // On high-density screens the framebuffer is larger than the window:
+        // drawing uses pixels, while the mouse and camera use window units.
+        glfwSetFramebufferSizeCallback(glfwWindow, (w, pixelsWide, pixelsHigh) -> glViewport(0, 0, pixelsWide, pixelsHigh));
+        glfwSetWindowSizeCallback(glfwWindow, Window::windowSizeCallback);
         glfwSetCursorPosCallback(glfwWindow, MouseListener::mousePosCallback);
         glfwSetMouseButtonCallback(glfwWindow, MouseListener::mouseButtonCallback);
         glfwSetScrollCallback(glfwWindow, MouseListener::mouseScrollCallback);
         glfwSetKeyCallback(glfwWindow, KeyListener::keyCallback);
+        glfwSetCharCallback(glfwWindow, KeyListener::charCallback);
 
         // Make the OpenGL context current
         glfwMakeContextCurrent(glfwWindow);
@@ -105,6 +124,12 @@ public class Window {
 
         // Make the window visible
         glfwShowWindow(glfwWindow);
+
+        // The window starts maximized and no resize event reports that first
+        // size, so read it here; mouse positions depend on it.
+        int[] windowWidth = new int[1], windowHeight = new int[1];
+        glfwGetWindowSize(glfwWindow, windowWidth, windowHeight);
+        windowSizeCallback(glfwWindow, windowWidth[0], windowHeight[0]);
 
         // Initialize audio device
         String defaultDeviceName = alcGetString(0, ALC_DEFAULT_DEVICE_SPECIFIER);
@@ -132,7 +157,9 @@ public class Window {
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-        changeScene(0);
+        alListenerf(AL_GAIN, soundOn ? 1 : 0);
+        Assets.load();
+        changeScene(3);
     }
 
     public static Scene getScene() {
@@ -151,7 +178,7 @@ public class Window {
 
             glfwPollEvents();
 
-            this.update(deltaTime);
+            this.advance(deltaTime);
 
             // Set the clear color
             glClearColor(clearColor.x, clearColor.y, clearColor.z, clearColor.w);
@@ -164,16 +191,45 @@ public class Window {
         }
 
         this.isRunning = false;
-
-        if (this.currentScene instanceof LevelEditorScene) {
-            ((LevelEditorScene) this.currentScene).exportLevelEditorData();
-        }
-
         alcDestroyContext(audioContext);
         alcCloseDevice(audioDevice);
     }
 
+    public void advance(double frameTime) {
+        // Cap long pauses (loading, dialogs) so the game does not jump ahead.
+        unsimulated += Math.min(frameTime, 0.1);
+        while (unsimulated >= STEP) {
+            update(STEP);
+            unsimulated -= STEP;
+        }
+    }
+
+    /** Back to wherever the level was started from: the menu or the editor. */
+    public void leaveLevel() {
+        changeScene(sceneAfterLevel);
+    }
+
+    public boolean isSoundOn() {
+        return soundOn;
+    }
+
+    public void toggleSound() {
+        soundOn = !soundOn;
+        preferences.putBoolean("sound", soundOn);
+        alListenerf(AL_GAIN, soundOn ? 1 : 0);
+    }
+
+    public void openLevelList(int page) {
+        isInEditor = false;
+        currentScene = new LevelListScene(page);
+        currentScene.init();
+        currentScene.start();
+    }
+
     public void changeScene(int scene) {
+        if (scene == 1) {
+            sceneAfterLevel = currentScene instanceof LevelEditorScene ? 0 : 3;
+        }
         switch (scene) {
             case 0:
                 isInEditor = true;
@@ -190,6 +246,19 @@ public class Window {
             case 2:
                 isInEditor = false;
                 currentScene = new TestScene("Test");
+                currentScene.init();
+                currentScene.start();
+                break;
+            case 5:
+                isInEditor = false;
+                currentScene = new NameScene();
+                currentScene.init();
+                currentScene.start();
+                break;
+            case 3:
+            case 4:
+                isInEditor = false;
+                currentScene = new MenuScene(scene == 4);
                 currentScene.init();
                 currentScene.start();
                 break;

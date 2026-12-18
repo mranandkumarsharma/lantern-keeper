@@ -1,5 +1,9 @@
 package com.ui;
 
+import com.jade.Window;
+
+import com.jade.LevelEditorScene;
+
 import com.component.Spritesheet;
 import com.component.bricks.QuestionBlock;
 import com.dataStructure.AssetPool;
@@ -34,6 +38,15 @@ public class ButtonQuestionBlock extends JButton {
                 assert false : "Unknown button question block type.";
         }
         this.renderComponents.add(this.mainComp);
+    }
+
+    @Override
+    public void update(double dt) {
+        super.update(dt);
+        if (mouseInButton()) {
+            String[] contents = {"Holds a coin", "Holds a mushroom (or a flower for big Mario)", "Holds a star"};
+            ((LevelEditorScene) Window.getScene()).hint(contents[type], 0);
+        }
     }
 
     @Override

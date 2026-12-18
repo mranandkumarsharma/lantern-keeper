@@ -17,6 +17,8 @@ public class TurtleAI extends Component {
     private boolean isShellMoving = false;
 
     private float speed = 40;
+    // Ignore the player briefly after a stomp or kick, while the two still overlap.
+    private float contactCooldown = 0;
 
     public TurtleAI() {
 
@@ -30,6 +32,8 @@ public class TurtleAI extends Component {
             Window.getScene().deleteGameObject(this.gameObject);
             return;
         }
+
+        contactCooldown -= dt;
 
         if (!isShell) {
             if (goingLeft) {
@@ -60,7 +64,7 @@ public class TurtleAI extends Component {
             gameObject.transform.scale.x *= -1;
         } else if (coll.side == Collision.CollisionSide.TOP && !isShell && coll.gameObject.getComponent(PlayerController.class) != null) {
             turnIntoShell();
-            coll.gameObject.getComponent(Rigidbody.class).acceleration.y = 7000;
+            coll.gameObject.getComponent(PlayerController.class).bounce();
         }
     }
 
@@ -69,18 +73,27 @@ public class TurtleAI extends Component {
         if (trigger.gameObject.getComponent(GoombaAI.class) != null) {
             trigger.gameObject.getComponent(GoombaAI.class).die(false);
         } else if (trigger.gameObject.getComponent(PlayerController.class) != null) {
-            BoxBounds player = trigger.gameObject.getComponent(BoxBounds.class);
-            BoxBounds me = this.gameObject.getComponent(BoxBounds.class);
-            if (player.gameObject.getComponent(PlayerController.class).type == PlayerType.STAR) {
-                turnIntoShell();
-            }
+            touchShell(trigger.gameObject.getComponent(PlayerController.class));
+        }
+    }
 
-            if (player.gameObject.transform.position.y < me.getCenterY() && isShellMoving) {
-                trigger.gameObject.getComponent(PlayerController.class).damage();
-            } else {
-                isShellMoving = true;
-                goingLeft = !goingLeft;
-            }
+    private void touchShell(PlayerController player) {
+        if (contactCooldown > 0 || player.hasStarPower()) return;
+        contactCooldown = 0.3f;
+
+        float playerX = player.gameObject.transform.position.x;
+        boolean fromAbove = player.gameObject.transform.position.y >
+                gameObject.getComponent(BoxBounds.class).getCenterY();
+        if (!isShellMoving) {
+            // Kick it away from the player.
+            isShellMoving = true;
+            goingLeft = playerX > gameObject.transform.position.x;
+            AssetPool.getSound("assets/sounds/kick.ogg").play();
+        } else if (fromAbove) {
+            isShellMoving = false;
+            player.bounce();
+        } else {
+            player.damage();
         }
     }
 
@@ -89,6 +102,7 @@ public class TurtleAI extends Component {
         this.gameObject.getComponent(AnimationMachine.class).trigger("StartSpin");
         this.gameObject.getComponent(BoxBounds.class).setTrigger(true);
         this.isShell = true;
+        this.contactCooldown = 0.3f;
     }
 
     @Override

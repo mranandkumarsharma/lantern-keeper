@@ -39,6 +39,7 @@ public class PlayerController extends Component {
 
     private float invinciblityTime = 16f;
     private float invincibilityLeft = 0f;
+    private boolean starPower = false;
     private float changeColorTime = 0.3f;
     private float changeColorTimeLeft = 0f;
     private int currentColor = 0;
@@ -55,7 +56,7 @@ public class PlayerController extends Component {
     public void setState(PlayerType type) {
         if (type == PlayerType.BIG) {
             AssetPool.getSound("assets/sounds/pipe.ogg").play();
-            if (this.type == PlayerType.SMALL || this.type == PlayerType.STAR) {
+            if (this.type == PlayerType.SMALL) {
                 this.type = PlayerType.BIG;
                 this.machine.trigger("StartBig");
                 this.gameObject.transform.scale.y = 64;
@@ -82,9 +83,28 @@ public class PlayerController extends Component {
         } else if (type == PlayerType.STAR) {
             AssetPool.getSound("assets/sounds/main-theme-overworld.ogg").stop();
             AssetPool.getSound("assets/sounds/invincible.ogg").play();
-            this.type = PlayerType.STAR;
+            starPower = true;
             invincibilityLeft = invinciblityTime;
         }
+    }
+
+    public boolean hasStarPower() {
+        return starPower;
+    }
+
+    private void endStarPower() {
+        starPower = false;
+        invincibilityLeft = 0;
+        sprite.color.x = 1;
+        sprite.color.y = 1;
+        sprite.color.z = 1;
+        AssetPool.getSound("assets/sounds/invincible.ogg").stop();
+    }
+
+    /** Hop off an enemy that was just stomped. */
+    public void bounce() {
+        rb.velocity.y = 350;
+        onGround = false;
     }
 
     @Override
@@ -109,6 +129,11 @@ public class PlayerController extends Component {
             die();
         }
 
+        // The underground has no floor below the screen: falling out of it is fatal.
+        if (!isDead && gameObject.transform.position.y < Constants.CAMERA_OFFSET_Y_2 - Constants.TILE_HEIGHT) {
+            die();
+        }
+
         if (doWinAnimation) {
             if (slidingDown) {
                 if (triggerSlideAnim) {
@@ -130,7 +155,7 @@ public class PlayerController extends Component {
                 rb.acceleration.x = 1000;
                 runTime -= dt;
                 if (runTime < 0) {
-                    Window.getWindow().changeScene(0);
+                    Window.getWindow().leaveLevel();
                 }
             }
             return;
@@ -156,13 +181,9 @@ public class PlayerController extends Component {
             } else {
                 changeColorTimeLeft -= dt;
             }
-        } else if (this.type == PlayerType.STAR) {
-            this.setState(PlayerType.BIG);
-            sprite.color.x = 1;
-            sprite.color.y = 1;
-            sprite.color.z = 1;
+        } else if (starPower) {
+            endStarPower();
             AssetPool.getSound("assets/sounds/main-theme-overworld.ogg").play();
-            AssetPool.getSound("assets/sounds/invincible.ogg").stop();
         }
 
         if (immunityLeft > 0 && flashLeft < 0) {
@@ -183,11 +204,17 @@ public class PlayerController extends Component {
                 rb.acceleration.y = -100;
                 movingUp = false;
                 if (deadAnimTime < 0) {
-                    Window.getWindow().changeScene(0);
+                    Window.getWindow().leaveLevel();
                 }
                 deadAnimTime -= dt;
             }
             return;
+        }
+
+        // The screen only scrolls forward, so its left edge is a wall.
+        if (gameObject.transform.position.x < camera.position().x) {
+            gameObject.transform.position.x = camera.position().x;
+            rb.velocity.x = 0;
         }
 
         if (this.camera.position().x < this.gameObject.transform.position.x - Constants.CAMERA_OFFSET_X) {
@@ -239,7 +266,14 @@ public class PlayerController extends Component {
             machine.trigger("StartIdle");
         }
 
-        if (KeyListener.isKeyPressed(GLFW_KEY_SPACE) && onGround) {
+        // Falling off a ledge means there is nothing to jump from.
+        if (rb.velocity.y < -60) {
+            onGround = false;
+        }
+
+        boolean jumpKey = KeyListener.isKeyPressed(GLFW_KEY_SPACE) || KeyListener.isKeyPressed(GLFW_KEY_UP)
+                || KeyListener.isKeyPressed(GLFW_KEY_W);
+        if (jumpKey && onGround) {
             AssetPool.getSound("assets/sounds/jump-small.ogg").play();
             onGround = false;
             rb.acceleration.y = jumpSpeed;
@@ -256,6 +290,7 @@ public class PlayerController extends Component {
 
     public void win(boolean extraLife) {
         if (doWinAnimation) return;
+        if (starPower) endStarPower();
 
         AssetPool.getSound("assets/sounds/main-theme-overworld.ogg").stop();
         AssetPool.getSound("assets/sounds/flagpole.ogg").play();
@@ -299,6 +334,8 @@ public class PlayerController extends Component {
     }
 
     public void die() {
+        if (isDead) return;
+        if (starPower) endStarPower();
         AssetPool.getSound("assets/sounds/main-theme-overworld.ogg").stop();
         AssetPool.getSound("assets/sounds/mario_die.ogg").play();
         setState(PlayerType.SMALL);

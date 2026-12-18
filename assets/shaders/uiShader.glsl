@@ -58,28 +58,6 @@ uniform sampler2D TEX_5;
 uniform sampler2D TEX_6;
 uniform sampler2D TEX_7;
 
-void isBorder(in vec2 position, in vec2 cornerPosition, in float outerRadius, in float borderWidth, in vec4 borderColor, in vec4 fillColor, out vec4 color)
-{
-    if (outerRadius == 0) {
-        color = fBorderColor;
-        return;
-    }
-
-    float innerRadius = outerRadius - borderWidth;
-    if (innerRadius < 0) {
-        innerRadius = 0;
-        outerRadius = borderWidth;
-    }
-
-    if (length(position - cornerPosition) < outerRadius && length(position - cornerPosition) > innerRadius) {
-        color = borderColor;
-    } else if (length(position - cornerPosition) < innerRadius) {
-        color = fillColor;
-    } else {
-        color = vec4(0, 0, 0, 0);
-    }
-}
-
 void main()
 {
     vec4 texColor = vec4(1, 1, 1, 1);
@@ -102,55 +80,20 @@ void main()
     }
 
     if (fBorderWidth > 0) {
-        float maxX = fDimensions.x - fBorderWidth;
-        float minX = fBorderWidth;
-        float maxY = (maxX / uAspect);
-        float minY = (minX / uAspect);
+        // Signed distance to a rounded rectangle, for anti-aliased edges.
         vec2 pos = fTexCoords * fDimensions;
-
-        vec2 topLeft = vec2(max(minX, fBorderRadius.x), min(maxY, fDimensions.y - fBorderRadius.x));
-        vec2 bottomLeft = vec2(max(minX, fBorderRadius.z), max(minY, fBorderRadius.z));
-        vec2 topRight = vec2(min(maxX, fDimensions.x - fBorderRadius.y), min(maxY, fDimensions.y - fBorderRadius.y));
-        vec2 bottomRight = vec2(min(maxX, fDimensions.x - fBorderRadius.w), max(minY, fBorderRadius.w));
-
-        if (pos.y > bottomLeft.y && pos.y < topLeft.y && pos.x < topRight.x && pos.x < bottomRight.x) {
-            if (pos.x < minX) {
-                color = fBorderColor;
-            } else {
-                color = fColor;
-            }
-        } else if (pos.y > bottomRight.y && pos.y < topRight.y && pos.x > topLeft.x && pos.x > bottomLeft.x) {
-            if (pos.x > maxX) {
-                color = fBorderColor;
-            }   else {
-                color = fColor;
-            }
-        } else if (pos.x > bottomLeft.x && pos.x < bottomRight.x && pos.y < bottomLeft.y && pos.y < bottomRight.y) {
-            if (pos.y < minY) {
-                color = fBorderColor;
-            } else {
-                color = fColor;
-            }
-        } else if (pos.x > topLeft.x && pos.x < topRight.x && pos.y > topLeft.y && pos.y > topRight.y) {
-            if (pos.y > maxY) {
-                color = fBorderColor;
-            } else {
-                color = fColor;
-            }
-        } else if (pos.y > topLeft.y && pos.x < topLeft.x) {
-            isBorder(pos, topLeft, fBorderRadius.x, fBorderWidth, fBorderColor, fColor, color);
-        } else if (pos.y < bottomLeft.y && pos.x < bottomLeft.x) {
-            isBorder(pos, bottomLeft, fBorderRadius.z, fBorderWidth, fBorderColor, fColor, color);
-        } else if (pos.y > topRight.y && pos.x > topRight.x) {
-            isBorder(pos, topRight, fBorderRadius.y, fBorderWidth, fBorderColor, fColor, color);
-        } else if (pos.y < bottomRight.y && pos.x > bottomRight.x) {
-            isBorder(pos, bottomRight, fBorderRadius.w, fBorderWidth, fBorderColor, fColor, color);
-        }
-    } else if (fColor.w > 0.0 && fTexSlot < 1) {
-        color = fColor;
+        bool right = pos.x > fDimensions.x * 0.5;
+        bool top = pos.y > fDimensions.y * 0.5;
+        float radius = top ? (right ? fBorderRadius.y : fBorderRadius.x)
+                           : (right ? fBorderRadius.w : fBorderRadius.z);
+        vec2 q = abs(pos - fDimensions * 0.5) - fDimensions * 0.5 + radius;
+        float distance = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+        float edge = max(fwidth(distance), 0.0001);
+        color = mix(fColor, fBorderColor, clamp(0.5 + (distance + fBorderWidth) / edge, 0.0, 1.0));
+        color.a *= clamp(0.5 - distance / edge, 0.0, 1.0);
     } else if (fTexSlot > 0) {
         color = texColor * fColor;
     } else {
-        color = vec4(0, 0, 0, 0);
+        color = fColor;
     }
 }

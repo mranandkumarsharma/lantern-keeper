@@ -25,6 +25,7 @@ public class Coin extends Component {
     }
 
     public void collect() {
+        if (doCollectAnimation) return;
         AssetPool.getSound("assets/sounds/coin.ogg").play();
         this.doCollectAnimation = true;
         this.machine.trigger("CollectCoin");

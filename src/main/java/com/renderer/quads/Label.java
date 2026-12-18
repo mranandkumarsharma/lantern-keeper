@@ -46,6 +46,7 @@ public class Label {
                 Rectangle rect = new Rectangle(fontTexture.getTexture(), fontTexture.getTexCoords(text.charAt(i)));
                 rect.setWidth(fontTexture.getWidthOf(text.charAt(i)));
                 rect.setHeight(fontTexture.getLineHeight());
+                rect.setZIndex(rects.isEmpty() ? 3 : rects.get(0).getZIndex());
                 rects.add(rect);
                 Window.getScene().addRenderComponent(rect);
             }

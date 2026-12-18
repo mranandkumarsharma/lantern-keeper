@@ -4,5 +4,7 @@ uiPreview.svg
 tilesets.svg
 .gradle/*
 build/*
-gradle/*
 uiLayout.zip
+*.log
+
+assets/levels/deleted/
