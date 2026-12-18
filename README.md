@@ -5,6 +5,8 @@ A 2D platformer with a built-in level editor, written in Java with LWJGL (OpenGL
 The cave is dark and your lantern is burning down. Collect embers and relight the beacons to keep
 seeing where you are going, and reach the exit lamp.
 
+**Play in the browser:** https://lantern-keeper.vercel.app ([docs](https://lantern-keeper.vercel.app/docs.html))
+
 ## Run
 
 Needs JDK 21 or newer.

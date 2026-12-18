@@ -20,3 +20,7 @@ h2 { font-size: 5cqw; text-shadow: .08em .08em 0 #10101c; }
   #stage { width: min(100vw, calc((100dvh - 80px) * 1280 / 672)); }
   #touch button { width: 58px; height: 58px; }
 }
+nav { display: flex; gap: 2cqw; }
+nav a { color: #fff; font-weight: 700; font-size: max(13px, 1.6cqw); padding: .4cqh 1.4cqw; background: #12172ee0; border: 2px solid #ffffff66; border-radius: 10px; text-decoration: none; }
+/* Held upright, the game area is small: let the menus use the whole screen. */
+@media (orientation: portrait) { .screen { position: fixed; padding: 12px; } h1 { font-size: 11vw; } .panel button { min-width: 60vw; } .help { display: none; } }
