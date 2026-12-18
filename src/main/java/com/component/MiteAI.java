@@ -34,9 +34,9 @@ public class MiteAI extends Component {
             if (Window.getScene().atLedge(gameObject, goingLeft)) {
                 if (!Window.getScene().atLedge(gameObject, !goingLeft)) goingLeft = !goingLeft;
             } else if (goingLeft) {
-                this.gameObject.transform.position.x -= speed * dt;
+                this.gameObject.transform.position.x -= speed * Window.getWindow().difficulty().enemySpeed * dt;
             } else {
-                this.gameObject.transform.position.x += speed * dt;
+                this.gameObject.transform.position.x += speed * Window.getWindow().difficulty().enemySpeed * dt;
             }
         } else {
             if (deadAnimTime <= 0) {

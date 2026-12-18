@@ -45,9 +45,10 @@ public class Window {
     /** Game logic advances in steps of this length whatever the screen's refresh rate. */
     public static final float STEP = 1 / 60f;
     private double unsimulated = 0;
-    private int sceneAfterLevel = 3;
+    private int sceneAfterLevel = 6;
     private final Preferences preferences = Preferences.userRoot().node("lantern-keeper");
     private boolean soundOn = preferences.getBoolean("sound", true);
+    private Difficulty difficulty = Difficulty.valueOf(preferences.get("difficulty", "NORMAL"));
 
     public static void windowSizeCallback(long window, int width, int height) {
         Window.getWindow().setWidth(width);
@@ -213,6 +214,52 @@ public class Window {
         changeScene(sceneAfterLevel);
     }
 
+    public Difficulty difficulty() {
+        return difficulty;
+    }
+
+    public void setDifficulty(Difficulty chosen) {
+        difficulty = chosen;
+        preferences.put("difficulty", chosen.name());
+    }
+
+    /** The highest built-in level finished, 0 at the start. */
+    public int completed() {
+        return preferences.getInt("completed", 0);
+    }
+
+    /** A built-in level opens once the one before it has been finished. */
+    public boolean isUnlocked(int stage) {
+        return stage <= completed() + 1;
+    }
+
+    /** The exit was reached. Testing from the editor does not count towards progress. */
+    public void completeLevel() {
+        if (sceneAfterLevel == 0) {
+            leaveLevel();
+            return;
+        }
+        int stage = LevelTemplate.stageOf(Constants.CURRENT_LEVEL);
+        if (stage > completed()) preferences.putInt("completed", stage);
+        showResult(true);
+    }
+
+    public void failLevel() {
+        if (sceneAfterLevel == 0) {
+            leaveLevel();
+        } else {
+            showResult(false);
+        }
+    }
+
+    private void showResult(boolean won) {
+        retireCurrentScene();
+        isInEditor = false;
+        currentScene = new ResultScene(won);
+        currentScene.init();
+        currentScene.start();
+    }
+
     public boolean isSoundOn() {
         return soundOn;
     }
@@ -228,16 +275,24 @@ public class Window {
     }
 
     public void openLevelList(int page) {
+        openLevelList(page, false);
+    }
+
+    /** Lists the levels, to play one or to edit it. */
+    public void openLevelList(int page, boolean toPlay) {
         retireCurrentScene();
         isInEditor = false;
-        currentScene = new LevelListScene(page);
+        currentScene = new LevelListScene(page, toPlay);
         currentScene.init();
         currentScene.start();
     }
 
     public void changeScene(int scene) {
         if (scene == 1) {
-            sceneAfterLevel = currentScene instanceof LevelEditorScene ? 0 : 3;
+            // Going on to the next level keeps the place we started from.
+            if (!(currentScene instanceof LevelScene) && !(currentScene instanceof ResultScene)) {
+                sceneAfterLevel = currentScene instanceof LevelEditorScene ? 0 : 6;
+            }
         }
         retireCurrentScene();
         switch (scene) {
@@ -262,6 +317,12 @@ public class Window {
             case 5:
                 isInEditor = false;
                 currentScene = new NameScene();
+                currentScene.init();
+                currentScene.start();
+                break;
+            case 6:
+                isInEditor = false;
+                currentScene = new StageScene();
                 currentScene.init();
                 currentScene.start();
                 break;
@@ -299,6 +360,7 @@ public class Window {
         if (currentScene instanceof LevelScene)
             currentScene.physics.update(dt);
         MouseListener.endFrame();
+        KeyListener.endFrame();
         retired.forEach(Scene::dispose);
         retired.clear();
     }

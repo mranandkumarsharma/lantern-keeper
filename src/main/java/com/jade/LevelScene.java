@@ -77,7 +77,7 @@ public class LevelScene extends Scene {
             }
         }
 
-        if (KeyListener.isKeyPressed(GLFW_KEY_ESCAPE)) {
+        if (KeyListener.wasPressed(GLFW_KEY_ESCAPE)) {
             Window.getWindow().leaveLevel();
         }
 

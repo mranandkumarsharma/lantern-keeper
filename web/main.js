@@ -53,13 +53,66 @@ function stopMusic() {
 }
 
 // ---------------------------------------------------------------- screens
-let game = null, level = 'Easy', owed = 0, last = 0;
+const DIFFICULTIES = {
+  Easy: { burnTime: 60, enemySpeed: 0.7 },
+  Normal: { burnTime: 45, enemySpeed: 1 },
+  Hard: { burnTime: 30, enemySpeed: 1.4 },
+};
+let game = null, level = 'Level 1', owed = 0, last = 0, difficulty = 'Normal';
+try { difficulty = localStorage.getItem('lantern-difficulty') || difficulty; } catch { /* private window */ }
+if (!DIFFICULTIES[difficulty]) difficulty = 'Normal';
+
+// The five levels open one at a time. `completed` is the highest one finished.
+const STAGES = ['Threshold', 'Broken Path', 'Stone Teeth', 'Long Dark', 'Last Beacon'];
+let completed = 0;
+try { completed = Math.min(STAGES.length, Number(localStorage.getItem('lantern-completed')) || 0); } catch { /* private window */ }
+const stageOf = name => Number(name.split(' ')[1]);
+const unlocked = name => !!LEVELS[name] && stageOf(name) <= completed + 1;
+
+const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V11a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5Zm-3 8V6a3 3 0 0 1 6 0v3H9Z"/></svg>';
+
+function facts(name) {
+  const level = LEVELS[name];
+  const enemies = level.filter(o => o.kind === 'MiteAI' || o.kind === 'BeetleAI').length;
+  const floor = new Set(level.filter(o => o.solid && o.y === 32).map(o => o.x / 32));
+  let gaps = 0;
+  for (let x = 1; x <= Math.max(...floor); x++) if (!floor.has(x) && floor.has(x - 1)) gaps++;
+  const walls = new Set(level.filter(o => o.solid && o.y === 64 && o.sheet === 'decorationsAndBlocks').map(o => o.x)).size;
+  const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  return [count(enemies, 'enemy', 'enemies'), count(gaps, 'gap', 'gaps'), count(walls, 'wall', 'walls')];
+}
+
+function showLevels() {
+  $('levels').replaceChildren(...STAGES.map((title, i) => {
+    const name = `Level ${i + 1}`, open = unlocked(name), done = i + 1 <= completed;
+    const item = document.createElement('li'), card = document.createElement('button');
+    card.dataset.level = name;
+    card.disabled = !open;
+    card.className = done ? 'done' : open ? 'current' : '';
+    const body = open ? facts(name).map(f => `<span class="fact">${f}</span>`).join('') : LOCK;
+    card.innerHTML = `<span class="number">LEVEL ${i + 1}</span><span class="name">${title}</span>${body}` +
+      `<span class="action">${!open ? `Finish level ${i}` : done ? 'Completed' : 'Play'}</span>`;
+    card.addEventListener('click', () => start(name));
+    item.append(card);
+    return item;
+  }));
+  $('progress').textContent = `${completed} of ${STAGES.length} levels completed`;
+}
+
+function showDifficulty() {
+  for (const button of document.querySelectorAll('[data-difficulty]')) {
+    const chosen = button.dataset.difficulty === difficulty;
+    button.setAttribute('aria-pressed', chosen);
+  }
+  $('burn').textContent = `Lantern lasts ${DIFFICULTIES[difficulty].burnTime} seconds`;
+}
 
 function start(name) {
+  if (!unlocked(name)) return;
   level = name;
   startAudio();
   stopMusic();
-  game = createGame(LEVELS[name], play);
+  game = createGame(LEVELS[name], play, DIFFICULTIES[difficulty]);
   owed = 0;
   music = play('theme', true);
   $('menu').hidden = true;
@@ -71,6 +124,7 @@ function start(name) {
 function showMenu() {
   stopMusic();
   game = null;
+  showLevels();
   $('menu').hidden = false;
   $('result').hidden = true;
   $('touch').hidden = true;
@@ -80,15 +134,33 @@ function finish() {
   stopMusic();
   const won = game.over === 'won';
   play(won ? 'stage_clear' : 'gameover');
-  $('outcome').textContent = won ? 'You found the way out!' : 'Your light went out';
+  if (won && stageOf(level) > completed) {
+    completed = stageOf(level);
+    try { localStorage.setItem('lantern-completed', completed); } catch { /* private window */ }
+  }
+  const more = won && !!LEVELS[nextLevel()];
+  $('outcome').textContent = won ? 'Level complete' : 'Your light went out';
+  $('detail').textContent = more ? `Level ${stageOf(level) + 1} is now unlocked.`
+    : won ? 'You lit the way through all five levels.' : 'Try again. Beacons and embers keep the lantern alive.';
+  $('next').hidden = !more;
+  $('again').textContent = won ? 'Play again' : 'Try again';
+  $('again').className = won ? '' : 'primary';
   $('result').hidden = false;
   $('touch').hidden = true;
 }
 
-for (const button of document.querySelectorAll('[data-level]')) {
-  button.addEventListener('click', () => start(button.dataset.level));
-}
 $('again').addEventListener('click', () => start(level));
+const nextLevel = () => `Level ${stageOf(level) + 1}`;
+$('next').addEventListener('click', () => start(nextLevel()));
+for (const button of document.querySelectorAll('[data-difficulty]')) {
+  button.addEventListener('click', () => {
+    difficulty = button.dataset.difficulty;
+    try { localStorage.setItem('lantern-difficulty', difficulty); } catch { /* private window */ }
+    showDifficulty();
+  });
+}
+showDifficulty();
+showLevels();
 $('back').addEventListener('click', showMenu);
 const soundLabel = () => { $('sound').textContent = `Sound: ${soundOn ? 'On' : 'Off'}`; };
 $('sound').addEventListener('click', () => {
@@ -196,13 +268,8 @@ function draw() {
   screen2d.setTransform(scale, 0, 0, scale, 0, 0);
   screen2d.imageSmoothingEnabled = false;
   if (!game) {
-    screen2d.fillStyle = '#2e3862';
+    screen2d.fillStyle = '#090a16';
     screen2d.fillRect(0, 0, 1280, 672);
-    for (let x = 0; x < 1280; x += 48) sprite('decorationsAndBlocks', 0, x, 0, 48, 48);
-    sprite('character_and_enemies_32', 0, 210, 48, 64, 64);
-    sprite('character_and_enemies_32', 14, 1000, 48, 56, 56);
-    sprite('items', 0, 170, 200, 48, 48);
-    sprite('items', 0, 1062, 200, 48, 48);
     return;
   }
   screen2d.fillStyle = game.camY < 0 ? '#000' : 'rgb(58,52,74)';
@@ -258,4 +325,4 @@ requestAnimationFrame(tick);
 
 // Lets a link start a level directly, e.g. ?play=Easy
 const wanted = new URLSearchParams(location.search).get('play');
-if (LEVELS[wanted]) start(wanted);
+if (wanted && unlocked(wanted)) start(wanted);

@@ -8,7 +8,7 @@ import shutil
 import sys
 import zipfile
 
-LEVELS = sys.argv[1:] or ['Easy', 'Medium', 'Hard']
+LEVELS = sys.argv[1:] or [f'Level {n}' for n in range(1, 6)]
 
 
 def merge(pairs):

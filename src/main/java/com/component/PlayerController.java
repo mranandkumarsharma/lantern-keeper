@@ -155,7 +155,7 @@ public class PlayerController extends Component {
                 rb.acceleration.x = 1000;
                 runTime -= dt;
                 if (runTime < 0) {
-                    Window.getWindow().leaveLevel();
+                    Window.getWindow().completeLevel();
                 }
             }
             return;
@@ -204,7 +204,7 @@ public class PlayerController extends Component {
                 rb.acceleration.y = -100;
                 movingUp = false;
                 if (deadAnimTime < 0) {
-                    Window.getWindow().leaveLevel();
+                    Window.getWindow().failLevel();
                 }
                 deadAnimTime -= dt;
             }

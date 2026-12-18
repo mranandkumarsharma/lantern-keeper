@@ -21,7 +21,7 @@ public class Constants {
     public static final int TILE_HEIGHT = 32;
 
     public static FontMetrics FONT_METRICS;
-    public static String CURRENT_LEVEL = "Default";
+    public static String CURRENT_LEVEL = "Level 1";
     public static int Z_INDEX = 0;
     public static final int CAMERA_OFFSET_X = 32 * 12;
     public static final int CAMERA_OFFSET_Y_1 = 0;
@@ -30,11 +30,11 @@ public class Constants {
     // =========================================================================
     // GUI Colors
     // =========================================================================
-    public static final Vector4f BG_COLOR = new Vector4f(0.07f, 0.09f, 0.18f, 0.82f);
+    public static final Vector4f BG_COLOR = new Vector4f(0.075f, 0.090f, 0.165f, 0.94f);
     public static final Vector4f TITLE_BG_COLOR = new Vector4f(0.07f, 0.09f, 0.18f, 1.0f);
     public static final Vector4f BUTTON_COLOR = new Vector4f(0.16f, 0.21f, 0.40f, 1.0f);
-    public static final Vector4f ACTIVE_TAB = new Vector4f(0.26f, 0.59f, 0.98f, 1.00f);
-    public static final Vector4f HOT_TAB = new Vector4f(0.26f, 0.59f, 0.98f, 0.80f);
+    public static final Vector4f ACTIVE_TAB = new Vector4f(0.22f, 0.24f, 0.36f, 1.00f);
+    public static final Vector4f HOT_TAB = new Vector4f(0.22f, 0.24f, 0.36f, 0.70f);
     public static final Vector4f COLOR_CLEAR = new Vector4f(0.0f, 0.0f, 0.0f, 0.0f);
     public static final Vector4f COLOR_HALF_ALPHA = new Vector4f(1.0f, 1.0f, 1.0f, 0.5f);
     public static final Vector4f COLOR_WHITE = new Vector4f(1.0f, 1.0f, 1.0f, 1.0f);

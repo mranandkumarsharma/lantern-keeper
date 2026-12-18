@@ -62,7 +62,7 @@ class Toolbar {
         });
 
         String difficulty = LevelTemplate.difficultyOf(Constants.CURRENT_LEVEL);
-        String title = Constants.CURRENT_LEVEL + (difficulty.isEmpty() ? "" : "  (" + difficulty + ")");
+        String title = Constants.CURRENT_LEVEL + (difficulty.isEmpty() || difficulty.startsWith("Stage") ? "" : "  (" + difficulty + ")");
         for (Rectangle rect : MenuButton.centredText(title, 646, 1.5f)) {
             rect.setPosX(rect.getPosX() + 1070 - 640);
             scene.addRenderComponent(rect);
@@ -92,8 +92,8 @@ class Toolbar {
 
     private void delete() {
         String level = Constants.CURRENT_LEVEL;
-        if (level.equals("Default")) {
-            scene.hint("The Default level cannot be deleted.", 3);
+        if (LevelTemplate.stageOf(level) > 0) {
+            scene.hint("The built-in levels cannot be deleted. Restart puts one back.", 3);
         } else if (deleteAsked <= 0) {
             deleteAsked = 4;
             scene.hint("Click Delete again to delete \"" + level + "\".", 4);
@@ -106,7 +106,7 @@ class Toolbar {
                     Files.createDirectories(bin.toPath());
                     Files.move(file.toPath(), new File(bin, level + "-" + System.currentTimeMillis() + ".level").toPath());
                 }
-                Constants.CURRENT_LEVEL = "Default";
+                Constants.CURRENT_LEVEL = "Level 1";
                 Window.getWindow().openLevelList(0);
             } catch (IOException e) {
                 scene.hint("Could not delete: " + e.getMessage(), 4);

@@ -43,9 +43,9 @@ public class BeetleAI extends Component {
                     gameObject.transform.scale.x *= -1;
                 }
             } else if (goingLeft) {
-                this.gameObject.transform.position.x -= speed * dt;
+                this.gameObject.transform.position.x -= speed * Window.getWindow().difficulty().enemySpeed * dt;
             } else {
-                this.gameObject.transform.position.x += speed * dt;
+                this.gameObject.transform.position.x += speed * Window.getWindow().difficulty().enemySpeed * dt;
             }
         } else if (isShellMoving) {
             if (goingLeft) {

@@ -60,7 +60,7 @@ public class NameScene extends Scene {
         }
         backspaceWasDown = backspace;
 
-        if (KeyListener.isKeyPressed(GLFW_KEY_ESCAPE)) {
+        if (KeyListener.wasPressed(GLFW_KEY_ESCAPE)) {
             Window.getWindow().changeScene(0);
             return;
         }

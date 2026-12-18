@@ -4,7 +4,7 @@
 
 const STEP = 1 / 60, GRAVITY = -800, TILE = 32, VIEW_W = 1280, VIEW_H = 672, UNDERGROUND = -672;
 
-function createGame(objects, sound = () => {}) {
+function createGame(objects, sound = () => {}, { burnTime = 45, enemySpeed = 1 } = {}) {
   const game = {
     time: 0, camX: 0, camY: 0, fuel: 1, over: null, entities: [], grid: new Map(),
     keys: { left: false, right: false, jump: false, down: false, up: false, fire: false },
@@ -195,7 +195,7 @@ function createGame(objects, sound = () => {}) {
       return;
     }
     e.contact -= dt;
-    const speed = !e.shell ? 40 : e.moving ? 200 : 0;
+    const speed = !e.shell ? 40 * enemySpeed : e.moving ? 200 : 0;
     // Walkers patrol between gaps; a kicked shell still slides into them.
     if (!e.shell && atLedge(e, e.left)) {
       if (!atLedge(e, !e.left)) e.left = !e.left;
@@ -316,7 +316,7 @@ function createGame(objects, sound = () => {}) {
     if (game.over) return;
     const dt = STEP;
     game.time += dt;
-    game.fuel = Math.max(0, game.fuel - dt / 45);
+    game.fuel = Math.max(0, game.fuel - dt / burnTime);
     const h = game.hero;
     for (const e of game.entities) {
       if (e.bump > 0) e.bump -= dt;

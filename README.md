@@ -27,6 +27,11 @@ Needs JDK 21 or newer.
 In the editor: click or drag to place, right-drag to erase, Cmd/Ctrl+Z to undo, two-finger scroll
 or A / D to move along, M for the menu.
 
+## Levels
+
+**Play** offers five levels, each tougher than the last and unlocked by finishing the one before, and Easy, Normal or Hard (how long the
+lantern lasts and how fast enemies walk). Your own levels are under **My levels**.
+
 ## Level editor
 
 Open it from **Settings**. The toolbar has Undo, Redo, Save, Test, Restart, Delete, New, Open and
@@ -39,7 +44,7 @@ Menu.
 
 ## Web version
 
-`web/` is a play-only JavaScript version (Easy, Medium and Hard) that needs no build step, so any
+`web/` is a play-only JavaScript version (the five levels and three difficulties) that needs no build step, so any
 static host can serve it. On Vercel, set the project's root directory to `web`.
 
 ```bash
