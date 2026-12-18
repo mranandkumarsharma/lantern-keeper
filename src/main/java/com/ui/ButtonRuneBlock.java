@@ -5,22 +5,22 @@ import com.jade.Window;
 import com.jade.LevelEditorScene;
 
 import com.component.Spritesheet;
-import com.component.bricks.QuestionBlock;
+import com.component.bricks.RuneBlock;
 import com.dataStructure.AssetPool;
 import com.file.Parser;
 import com.renderer.quads.Rectangle;
 import com.ui.buttons.JButton;
 import org.joml.Vector2f;
 
-public class ButtonQuestionBlock extends JButton {
+public class ButtonRuneBlock extends JButton {
     private int type;
-    private QuestionBlock currentBlock = null;
+    private RuneBlock currentBlock = null;
 
-    public void setQuestionBlock(QuestionBlock block) {
+    public void setRuneBlock(RuneBlock block) {
         this.currentBlock = block;
     }
 
-    public ButtonQuestionBlock(int type) {
+    public ButtonRuneBlock(int type) {
         Spritesheet items = AssetPool.getSpritesheet("assets/spritesheets/items.png");
 
         this.type = type;
@@ -44,7 +44,7 @@ public class ButtonQuestionBlock extends JButton {
     public void update(double dt) {
         super.update(dt);
         if (mouseInButton()) {
-            String[] contents = {"Holds a coin", "Holds a mushroom (or a flower for big Mario)", "Holds a star"};
+            String[] contents = {"Holds an ember", "Holds a moss loaf (or a fire crystal if grown)", "Holds a sun spark"};
             ((LevelEditorScene) Window.getScene()).hint(contents[type], 0);
         }
     }
@@ -58,16 +58,16 @@ public class ButtonQuestionBlock extends JButton {
 
     @Override
     public String serialize(int tabSize) {
-        return beginObjectProperty("ButtonQuestionBlock", tabSize) +
+        return beginObjectProperty("ButtonRuneBlock", tabSize) +
                 addIntProperty("Type", this.type, tabSize + 1, true, false) +
                 closeObjectProperty(tabSize);
     }
 
-    public static ButtonQuestionBlock deserialize() {
+    public static ButtonRuneBlock deserialize() {
         int type = Parser.consumeIntProperty("Type");
 
         Parser.consumeEndObjectProperty();
 
-        return new ButtonQuestionBlock(type);
+        return new ButtonRuneBlock(type);
     }
 }

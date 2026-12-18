@@ -12,8 +12,8 @@ import java.util.logging.Level;
 
 import static org.lwjgl.glfw.GLFW.*;
 
-public class Pipe extends Component {
-    private static int NUM_PIPES = 0;
+public class Tunnel extends Component {
+    private static int NUM_TUNNELS = 0;
     private static int SELECTED_ENTRANCE = -1;
     private int id;
     private boolean isEntrance;
@@ -22,33 +22,33 @@ public class Pipe extends Component {
 
     private boolean isSelected = false;
 
-    private int otherPipeId = -1;
-    private JWindow pipeSelectionWindow;
-    private GameObject otherPipe = null;
+    private int otherTunnelId = -1;
+    private JWindow tunnelSelectionWindow;
+    private GameObject otherTunnel = null;
 
-    public Pipe(boolean isEntrance, int type) {
-        this.id = Pipe.NUM_PIPES;
-        Pipe.NUM_PIPES++;
+    public Tunnel(boolean isEntrance, int type) {
+        this.id = Tunnel.NUM_TUNNELS;
+        Tunnel.NUM_TUNNELS++;
         this.isEntrance = isEntrance;
         this.type = type;
     }
 
-    public Pipe(boolean isEntrance, int type, int id) {
+    public Tunnel(boolean isEntrance, int type, int id) {
         this.id = id;
         this.isEntrance = isEntrance;
         this.type = type;
-        if (this.id >= NUM_PIPES) {
-            NUM_PIPES = this.id + 1;
+        if (this.id >= NUM_TUNNELS) {
+            NUM_TUNNELS = this.id + 1;
         }
     }
 
-    public Pipe(boolean isEntrance, int type, int id, int otherPipeId) {
+    public Tunnel(boolean isEntrance, int type, int id, int otherTunnelId) {
         this.isEntrance = isEntrance;
         this.id = id;
-        this.otherPipeId = otherPipeId;
+        this.otherTunnelId = otherTunnelId;
         this.type = type;
-        if (this.id >= NUM_PIPES) {
-            NUM_PIPES = this.id + 1;
+        if (this.id >= NUM_TUNNELS) {
+            NUM_TUNNELS = this.id + 1;
         }
     }
 
@@ -56,26 +56,26 @@ public class Pipe extends Component {
     public void start() {
         if (Window.getScene() instanceof LevelEditorScene) {
             updateColor();
-            this.pipeSelectionWindow = Window.getScene().getJWindow("Exit Pipe Selection");
+            this.tunnelSelectionWindow = Window.getScene().getJWindow("Exit Tunnel Selection");
         }
 
-        if (otherPipeId == -1 && !isEntrance) {
-            for (GameObject go : Window.getScene().getGameObjectsWithComponent(Pipe.class)) {
-                if (go.getComponent(Pipe.class).getID() == Pipe.SELECTED_ENTRANCE) {
-                    this.otherPipeId = go.getComponent(Pipe.class).getID();
-                    go.getComponent(Pipe.class).setOtherPipe(this.id);
+        if (otherTunnelId == -1 && !isEntrance) {
+            for (GameObject go : Window.getScene().getGameObjectsWithComponent(Tunnel.class)) {
+                if (go.getComponent(Tunnel.class).getID() == Tunnel.SELECTED_ENTRANCE) {
+                    this.otherTunnelId = go.getComponent(Tunnel.class).getID();
+                    go.getComponent(Tunnel.class).setOtherTunnel(this.id);
                     break;
                 }
             }
-        } else if (otherPipe == null) {
-            findOtherPipe();
+        } else if (otherTunnel == null) {
+            findOtherTunnel();
         }
     }
 
-    private void findOtherPipe() {
-        for (GameObject go : Window.getScene().getGameObjectsWithComponent(Pipe.class)) {
-            if (go.getComponent(Pipe.class).getID() == otherPipeId) {
-                this.otherPipe = go;
+    private void findOtherTunnel() {
+        for (GameObject go : Window.getScene().getGameObjectsWithComponent(Tunnel.class)) {
+            if (go.getComponent(Tunnel.class).getID() == otherTunnelId) {
+                this.otherTunnel = go;
                 break;
             }
         }
@@ -96,9 +96,9 @@ public class Pipe extends Component {
 
         PlayerController playerController = coll.gameObject.getComponent(PlayerController.class);
         if (playerController != null) {
-            if (otherPipe == null) findOtherPipe();
-            if (otherPipe == null) return; // no exit linked yet
-            Pipe other = otherPipe.getComponent(Pipe.class);
+            if (otherTunnel == null) findOtherTunnel();
+            if (otherTunnel == null) return; // no exit linked yet
+            Tunnel other = otherTunnel.getComponent(Tunnel.class);
             if (coll.side == Collision.CollisionSide.TOP && this.type == 1 && (KeyListener.isKeyPressed(GLFW_KEY_DOWN) || KeyListener.isKeyPressed(GLFW_KEY_S))) {
                 teleport(playerController, other);
             } else if (coll.side == Collision.CollisionSide.BOTTOM && this.type == 0 && (KeyListener.isKeyPressed(GLFW_KEY_UP) || KeyListener.isKeyPressed(GLFW_KEY_W))) {
@@ -111,20 +111,20 @@ public class Pipe extends Component {
         }
     }
 
-    private void teleport(PlayerController player, Pipe pipe) {
-        AssetPool.getSound("assets/sounds/pipe.ogg").play();
-        if (pipe.type == 0) {
-            player.gameObject.transform.position.x = pipe.gameObject.transform.position.x;
-            player.gameObject.transform.position.y = pipe.gameObject.transform.position.y - player.gameObject.transform.scale.y;
-        } else if (pipe.type == 1) {
-            player.gameObject.transform.position.x = pipe.gameObject.transform.position.x;
-            player.gameObject.transform.position.y = pipe.gameObject.transform.position.y + pipe.gameObject.transform.scale.y;
-        } else if (pipe.type == 3) {
-            player.gameObject.transform.position.x = pipe.gameObject.transform.position.x - player.gameObject.transform.scale.x;
-            player.gameObject.transform.position.y = pipe.gameObject.transform.position.y;
-        } else if (pipe.type == 2) {
-            player.gameObject.transform.position.x = pipe.gameObject.transform.position.x + pipe.gameObject.transform.scale.x;
-            player.gameObject.transform.position.y = pipe.gameObject.transform.position.y;
+    private void teleport(PlayerController player, Tunnel tunnel) {
+        AssetPool.getSound("assets/sounds/tunnel.wav").play();
+        if (tunnel.type == 0) {
+            player.gameObject.transform.position.x = tunnel.gameObject.transform.position.x;
+            player.gameObject.transform.position.y = tunnel.gameObject.transform.position.y - player.gameObject.transform.scale.y;
+        } else if (tunnel.type == 1) {
+            player.gameObject.transform.position.x = tunnel.gameObject.transform.position.x;
+            player.gameObject.transform.position.y = tunnel.gameObject.transform.position.y + tunnel.gameObject.transform.scale.y;
+        } else if (tunnel.type == 3) {
+            player.gameObject.transform.position.x = tunnel.gameObject.transform.position.x - player.gameObject.transform.scale.x;
+            player.gameObject.transform.position.y = tunnel.gameObject.transform.position.y;
+        } else if (tunnel.type == 2) {
+            player.gameObject.transform.position.x = tunnel.gameObject.transform.position.x + tunnel.gameObject.transform.scale.x;
+            player.gameObject.transform.position.y = tunnel.gameObject.transform.position.y;
         }
 
         // An exit behind the screen would leave the player outside it.
@@ -138,23 +138,23 @@ public class Pipe extends Component {
         return this.isEntrance;
     }
 
-    public void setOtherPipe(int id) {
-        this.otherPipeId = id;
+    public void setOtherTunnel(int id) {
+        this.otherTunnelId = id;
     }
 
     public void blockSelected() {
         this.isSelected = true;
-        if (this.otherPipeId == -1 && isEntrance) {
+        if (this.otherTunnelId == -1 && isEntrance) {
             Vector2f newPos = new Vector2f(this.gameObject.transform.position.x, this.gameObject.transform.position.y + this.gameObject.transform.scale.y);
-            this.pipeSelectionWindow.setPosition(Window.getScene().camera.worldToScreen(newPos));
-            Pipe.SELECTED_ENTRANCE = this.id;
+            this.tunnelSelectionWindow.setPosition(Window.getScene().camera.worldToScreen(newPos));
+            Tunnel.SELECTED_ENTRANCE = this.id;
         }
     }
 
     public void blockDeselected() {
         this.isSelected = false;
         updateColor();
-        this.pipeSelectionWindow.setPosition(new Vector2f(-1000, 0));
+        this.tunnelSelectionWindow.setPosition(new Vector2f(-1000, 0));
         if (Window.getScene() instanceof LevelEditorScene) {
             LevelEditorScene scene = (LevelEditorScene) Window.getScene();
             scene.mouseCursor.getComponent(LevelEditorControls.class).gameObjectRemoved();
@@ -171,17 +171,17 @@ public class Pipe extends Component {
 
     @Override
     public Component copy() {
-        return new Pipe(isEntrance, this.type, this.id, this.otherPipeId);
+        return new Tunnel(isEntrance, this.type, this.id, this.otherTunnelId);
     }
 
     @Override
     public String serialize(int tabSize) {
         StringBuilder builder = new StringBuilder();
 
-        builder.append(beginObjectProperty("Pipe", tabSize));
+        builder.append(beginObjectProperty("Tunnel", tabSize));
 
         builder.append(addIntProperty("ID", this.id, tabSize + 1, true, true));
-        builder.append(addIntProperty("OtherPipeID", this.otherPipeId, tabSize + 1, true, true));
+        builder.append(addIntProperty("OtherTunnelID", this.otherTunnelId, tabSize + 1, true, true));
         builder.append(addIntProperty("Type", this.type, tabSize + 1, true, true));
         builder.append(addBooleanProperty("IsEntrance", this.isEntrance, tabSize + 1, true, false));
 
@@ -190,11 +190,11 @@ public class Pipe extends Component {
         return builder.toString();
     }
 
-    public static Pipe deserialize() {
+    public static Tunnel deserialize() {
         int id = Parser.consumeIntProperty("ID");
         Parser.consume(',');
 
-        int otherPipeId = Parser.consumeIntProperty("OtherPipeID");
+        int otherTunnelId = Parser.consumeIntProperty("OtherTunnelID");
         Parser.consume(',');
 
         int type = Parser.consumeIntProperty("Type");
@@ -203,6 +203,6 @@ public class Pipe extends Component {
         boolean isEntrance = Parser.consumeBooleanProperty("IsEntrance");
         Parser.consumeEndObjectProperty();
 
-        return new Pipe(isEntrance, type, id, otherPipeId);
+        return new Tunnel(isEntrance, type, id, otherTunnelId);
     }
 }

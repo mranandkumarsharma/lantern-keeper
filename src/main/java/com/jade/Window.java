@@ -42,7 +42,7 @@ public class Window {
     public static final float STEP = 1 / 60f;
     private double unsimulated = 0;
     private int sceneAfterLevel = 3;
-    private final Preferences preferences = Preferences.userRoot().node("super-mario");
+    private final Preferences preferences = Preferences.userRoot().node("lantern-keeper");
     private boolean soundOn = preferences.getBoolean("sound", true);
 
     public static void windowSizeCallback(long window, int width, int height) {

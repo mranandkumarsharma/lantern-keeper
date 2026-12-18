@@ -5,7 +5,7 @@ import com.file.Parser;
 import com.jade.Component;
 import com.jade.GameObject;
 
-public class CoinBrick extends Brick {
+public class EmberBrick extends Brick {
 
     @Override
     public void brickHit(GameObject player) {
@@ -14,18 +14,18 @@ public class CoinBrick extends Brick {
 
     @Override
     public Component copy() {
-        return new CoinBrick();
+        return new EmberBrick();
     }
 
     @Override
     public String serialize(int tabSize) {
-        return beginObjectProperty("CoinBrick", tabSize) +
+        return beginObjectProperty("EmberBrick", tabSize) +
                 closeObjectProperty(tabSize);
     }
 
-    public static CoinBrick deserialize() {
+    public static EmberBrick deserialize() {
         Parser.consumeEndObjectProperty();
 
-        return new CoinBrick();
+        return new EmberBrick();
     }
 }

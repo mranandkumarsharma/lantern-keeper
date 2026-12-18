@@ -7,26 +7,26 @@ import com.file.Parser;
 import com.jade.Component;
 import com.jade.GameObject;
 import com.jade.Window;
-import com.ui.ButtonQuestionBlock;
+import com.ui.ButtonRuneBlock;
 import com.ui.JComponent;
 import com.ui.JWindow;
 import org.joml.Vector2f;
 
-public class QuestionBlock extends Brick {
+public class RuneBlock extends Brick {
     private AnimationMachine machine = null;
     // Types
     // 0      1                2
-    // Coin   Mushroom/Flower  Star
+    // Ember   MossLoaf/FireCrystal  SunSpark
     private int type = 0;
     private String windowTitle;
     private JWindow window;
 
-    public QuestionBlock(String windowTitle) {
+    public RuneBlock(String windowTitle) {
         this.windowTitle = windowTitle;
         this.type = 0;
     }
 
-    public QuestionBlock(String windowTitle, int type) {
+    public RuneBlock(String windowTitle, int type) {
         this.windowTitle = windowTitle;
         this.type = type;
     }
@@ -43,9 +43,9 @@ public class QuestionBlock extends Brick {
         Vector2f newPos = new Vector2f(this.gameObject.transform.position.x, this.gameObject.transform.position.y + this.gameObject.transform.scale.y);
         this.window.setPosition(Window.getScene().camera.worldToScreen(newPos));
         for (JComponent comp : this.window.getAllComponents()) {
-            if (comp instanceof ButtonQuestionBlock) {
-                ButtonQuestionBlock button = (ButtonQuestionBlock)comp;
-                button.setQuestionBlock(this);
+            if (comp instanceof ButtonRuneBlock) {
+                ButtonRuneBlock button = (ButtonRuneBlock)comp;
+                button.setRuneBlock(this);
             }
         }
     }
@@ -66,36 +66,36 @@ public class QuestionBlock extends Brick {
 
         switch(type) {
             case 0:
-                spawnCoin();
+                spawnEmber();
                 break;
             case 1:
-                AssetPool.getSound("assets/sounds/powerup_appears.ogg").play();
+                AssetPool.getSound("assets/sounds/powerup_appears.wav").play();
                 spawnPowerup(controller.type);
                 break;
             case 2:
-                AssetPool.getSound("assets/sounds/powerup_appears.ogg").play();
-                spawnStar();
+                AssetPool.getSound("assets/sounds/powerup_appears.wav").play();
+                spawnSunSpark();
                 break;
             default:
-                assert false : "Unknown brick type '" + type + "' in QuestionBlock";
+                assert false : "Unknown brick type '" + type + "' in RuneBlock";
                 break;
         }
     }
 
     @Override
     public Component copy() {
-        return new QuestionBlock(windowTitle, this.type);
+        return new RuneBlock(windowTitle, this.type);
     }
 
     @Override
     public String serialize(int tabSize) {
-        return beginObjectProperty("QuestionBlock", tabSize) +
+        return beginObjectProperty("RuneBlock", tabSize) +
                 addIntProperty("Type", this.type, tabSize + 1, true, true) +
                 addStringProperty("WindowTitle", this.windowTitle, tabSize + 1, true, false) +
                 closeObjectProperty(tabSize);
     }
 
-    public static QuestionBlock deserialize() {
+    public static RuneBlock deserialize() {
         int type = Parser.consumeIntProperty("Type");
         Parser.consume(',');
 
@@ -103,6 +103,6 @@ public class QuestionBlock extends Brick {
 
         Parser.consumeEndObjectProperty();
 
-        return new QuestionBlock(windowTitle, type);
+        return new RuneBlock(windowTitle, type);
     }
 }

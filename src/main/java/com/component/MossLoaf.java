@@ -7,7 +7,7 @@ import com.jade.Window;
 import com.physics.Collision;
 import com.physics.Trigger;
 
-public class Mushroom extends Component {
+public class MossLoaf extends Component {
     private boolean goingRight = true;
     private float speed = 40f;
     private boolean collected = false;
@@ -42,18 +42,18 @@ public class Mushroom extends Component {
 
     @Override
     public Component copy() {
-        return new Mushroom();
+        return new MossLoaf();
     }
 
     @Override
     public String serialize(int tabSize) {
-        return beginObjectProperty("Mushroom", tabSize) +
+        return beginObjectProperty("MossLoaf", tabSize) +
                 closeObjectProperty(tabSize);
     }
 
-    public static Mushroom deserialize() {
+    public static MossLoaf deserialize() {
         Parser.consumeEndObjectProperty();
 
-        return new Mushroom();
+        return new MossLoaf();
     }
 }

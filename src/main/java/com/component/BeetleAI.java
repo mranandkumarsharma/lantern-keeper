@@ -11,7 +11,7 @@ import com.physics.Collision;
 import com.physics.Trigger;
 import com.util.Constants;
 
-public class TurtleAI extends Component {
+public class BeetleAI extends Component {
     private boolean goingLeft = true;
     private boolean isShell = false;
     private boolean isShellMoving = false;
@@ -20,7 +20,7 @@ public class TurtleAI extends Component {
     // Ignore the player briefly after a stomp or kick, while the two still overlap.
     private float contactCooldown = 0;
 
-    public TurtleAI() {
+    public BeetleAI() {
 
     }
 
@@ -70,15 +70,15 @@ public class TurtleAI extends Component {
 
     @Override
     public void trigger(Trigger trigger) {
-        if (trigger.gameObject.getComponent(GoombaAI.class) != null) {
-            trigger.gameObject.getComponent(GoombaAI.class).die(false);
+        if (trigger.gameObject.getComponent(MiteAI.class) != null) {
+            trigger.gameObject.getComponent(MiteAI.class).die(false);
         } else if (trigger.gameObject.getComponent(PlayerController.class) != null) {
             touchShell(trigger.gameObject.getComponent(PlayerController.class));
         }
     }
 
     private void touchShell(PlayerController player) {
-        if (contactCooldown > 0 || player.hasStarPower()) return;
+        if (contactCooldown > 0 || player.hasSunSparkPower()) return;
         contactCooldown = 0.3f;
 
         float playerX = player.gameObject.transform.position.x;
@@ -88,7 +88,7 @@ public class TurtleAI extends Component {
             // Kick it away from the player.
             isShellMoving = true;
             goingLeft = playerX > gameObject.transform.position.x;
-            AssetPool.getSound("assets/sounds/kick.ogg").play();
+            AssetPool.getSound("assets/sounds/kick.wav").play();
         } else if (fromAbove) {
             isShellMoving = false;
             player.bounce();
@@ -98,7 +98,7 @@ public class TurtleAI extends Component {
     }
 
     public void turnIntoShell() {
-        AssetPool.getSound("assets/sounds/stomp.ogg").play();
+        AssetPool.getSound("assets/sounds/stomp.wav").play();
         this.gameObject.getComponent(AnimationMachine.class).trigger("StartSpin");
         this.gameObject.getComponent(BoxBounds.class).setTrigger(true);
         this.isShell = true;
@@ -107,18 +107,18 @@ public class TurtleAI extends Component {
 
     @Override
     public Component copy() {
-        return new TurtleAI();
+        return new BeetleAI();
     }
 
     @Override
     public String serialize(int tabSize) {
-        return beginObjectProperty("TurtleAI", tabSize) +
+        return beginObjectProperty("BeetleAI", tabSize) +
                 closeObjectProperty(tabSize);
     }
 
-    public static TurtleAI deserialize() {
+    public static BeetleAI deserialize() {
         Parser.consumeEndObjectProperty();
 
-        return new TurtleAI();
+        return new BeetleAI();
     }
 }

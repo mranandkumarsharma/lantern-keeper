@@ -39,7 +39,7 @@ public class PlayerController extends Component {
 
     private float invinciblityTime = 16f;
     private float invincibilityLeft = 0f;
-    private boolean starPower = false;
+    private boolean sunSparkPower = false;
     private float changeColorTime = 0.3f;
     private float changeColorTimeLeft = 0f;
     private int currentColor = 0;
@@ -55,7 +55,7 @@ public class PlayerController extends Component {
 
     public void setState(PlayerType type) {
         if (type == PlayerType.BIG) {
-            AssetPool.getSound("assets/sounds/pipe.ogg").play();
+            AssetPool.getSound("assets/sounds/tunnel.wav").play();
             if (this.type == PlayerType.SMALL) {
                 this.type = PlayerType.BIG;
                 this.machine.trigger("StartBig");
@@ -65,7 +65,7 @@ public class PlayerController extends Component {
                 System.out.println("Collect 100 points!");
             }
         } else if (type == PlayerType.FIRE) {
-            AssetPool.getSound("assets/sounds/pipe.ogg").play();
+            AssetPool.getSound("assets/sounds/tunnel.wav").play();
             if (this.type == PlayerType.BIG) {
                 this.type = PlayerType.FIRE;
                 this.machine.trigger("StartFire");
@@ -73,32 +73,32 @@ public class PlayerController extends Component {
                 System.out.println("Collect 100 points!");
             }
         } else if (type == PlayerType.SMALL) {
-            AssetPool.getSound("assets/sounds/pipe.ogg").play();
+            AssetPool.getSound("assets/sounds/tunnel.wav").play();
             this.type = PlayerType.SMALL;
             this.machine.trigger("StartBig");
             this.machine.trigger("StartSmall");
             this.gameObject.transform.scale.y = 32;
             bounds.setHeight(31);
             immunityLeft = immunityTime;
-        } else if (type == PlayerType.STAR) {
-            AssetPool.getSound("assets/sounds/main-theme-overworld.ogg").stop();
-            AssetPool.getSound("assets/sounds/invincible.ogg").play();
-            starPower = true;
+        } else if (type == PlayerType.SUN_SPARK) {
+            AssetPool.getSound("assets/sounds/theme.wav").stop();
+            AssetPool.getSound("assets/sounds/invincible.wav").play();
+            sunSparkPower = true;
             invincibilityLeft = invinciblityTime;
         }
     }
 
-    public boolean hasStarPower() {
-        return starPower;
+    public boolean hasSunSparkPower() {
+        return sunSparkPower;
     }
 
-    private void endStarPower() {
-        starPower = false;
+    private void endSunSparkPower() {
+        sunSparkPower = false;
         invincibilityLeft = 0;
         sprite.color.x = 1;
         sprite.color.y = 1;
         sprite.color.z = 1;
-        AssetPool.getSound("assets/sounds/invincible.ogg").stop();
+        AssetPool.getSound("assets/sounds/invincible.wav").stop();
     }
 
     /** Hop off an enemy that was just stomped. */
@@ -147,7 +147,7 @@ public class PlayerController extends Component {
                 rb.velocity.y = -150;
             } else {
                 if (triggerRunAnim) {
-                    AssetPool.getSound("assets/sounds/stage_clear.ogg").play();
+                    AssetPool.getSound("assets/sounds/stage_clear.wav").play();
                     machine.trigger("StartRunning");
                     triggerRunAnim = false;
                 }
@@ -181,9 +181,9 @@ public class PlayerController extends Component {
             } else {
                 changeColorTimeLeft -= dt;
             }
-        } else if (starPower) {
-            endStarPower();
-            AssetPool.getSound("assets/sounds/main-theme-overworld.ogg").play();
+        } else if (sunSparkPower) {
+            endSunSparkPower();
+            AssetPool.getSound("assets/sounds/theme.wav").play();
         }
 
         if (immunityLeft > 0 && flashLeft < 0) {
@@ -225,7 +225,7 @@ public class PlayerController extends Component {
             Window.getWindow().setColor(Constants.COLOR_BLACK);
             this.camera.position().y = Constants.CAMERA_OFFSET_Y_2;
         } else if (this.gameObject.transform.position.y > Constants.CAMERA_OFFSET_Y_1 && camera.position().y != Constants.CAMERA_OFFSET_Y_1) {
-            Window.getWindow().setColor(Constants.SKY_COLOR);
+            Window.getWindow().setColor(Constants.CAVE_COLOR);
             this.camera.position().y = Constants.CAMERA_OFFSET_Y_1;
         }
 
@@ -274,7 +274,7 @@ public class PlayerController extends Component {
         boolean jumpKey = KeyListener.isKeyPressed(GLFW_KEY_SPACE) || KeyListener.isKeyPressed(GLFW_KEY_UP)
                 || KeyListener.isKeyPressed(GLFW_KEY_W);
         if (jumpKey && onGround) {
-            AssetPool.getSound("assets/sounds/jump-small.ogg").play();
+            AssetPool.getSound("assets/sounds/jump-small.wav").play();
             onGround = false;
             rb.acceleration.y = jumpSpeed;
             machine.trigger("StartJumping");
@@ -290,10 +290,10 @@ public class PlayerController extends Component {
 
     public void win(boolean extraLife) {
         if (doWinAnimation) return;
-        if (starPower) endStarPower();
+        if (sunSparkPower) endSunSparkPower();
 
-        AssetPool.getSound("assets/sounds/main-theme-overworld.ogg").stop();
-        AssetPool.getSound("assets/sounds/flagpole.ogg").play();
+        AssetPool.getSound("assets/sounds/theme.wav").stop();
+        AssetPool.getSound("assets/sounds/exit_post.wav").play();
         if (extraLife) {
             lives++;
             System.out.println("Extra life!");
@@ -335,9 +335,9 @@ public class PlayerController extends Component {
 
     public void die() {
         if (isDead) return;
-        if (starPower) endStarPower();
-        AssetPool.getSound("assets/sounds/main-theme-overworld.ogg").stop();
-        AssetPool.getSound("assets/sounds/mario_die.ogg").play();
+        if (sunSparkPower) endSunSparkPower();
+        AssetPool.getSound("assets/sounds/theme.wav").stop();
+        AssetPool.getSound("assets/sounds/hero_die.wav").play();
         setState(PlayerType.SMALL);
         machine.trigger("Die");
         isDead = true;

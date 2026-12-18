@@ -12,7 +12,7 @@ import java.awt.RenderingHints;
 public class Constants {
     public static final int SCREEN_WIDTH = 32 * 32;
     public static final int SCREEN_HEIGHT = 32 * 18;
-    public static final String SCREEN_TITLE = "Jade";
+    public static final String SCREEN_TITLE = "Lantern Keeper";
 
     public static final float GRAVITY = -800;
     public static final float TERMINAL_VELOCITY = 1900;
@@ -45,7 +45,8 @@ public class Constants {
     public static final Vector4f COLOR_CYAN = new Vector4f(0.58f, 0.929f, 1f, 1f);
     public static final Vector4f COLOR_PURPLE = new Vector4f(0.671f, 0f, 1f, 1f);
     public static final Vector4f COLOR_ORANGE = new Vector4f(1f, 0.647f, 0f, 1f);
-    public static final Vector4f SKY_COLOR = new Vector4f(93f / 255f, 148f / 255f, 251f / 255f, 1.0f);
+    public static final Vector4f SKY_COLOR = new Vector4f(46f / 255f, 56f / 255f, 98f / 255f, 1.0f);
+    public static final Vector4f CAVE_COLOR = new Vector4f(58f / 255f, 52f / 255f, 74f / 255f, 1.0f);
     public static final Vector4f COLOR_GRAY = new Vector4f(0.7f, 0.7f, 0.7f, 1.0f);
 
     // =========================================================================

@@ -32,11 +32,11 @@ public class LevelEditorScene extends Scene {
 
     @Override
     public void init() {
-        if (AssetPool.hasSound("assets/sounds/main-theme-overworld.ogg")) {
-            AssetPool.getSound("assets/sounds/main-theme-overworld.ogg").stop();
+        if (AssetPool.hasSound("assets/sounds/theme.wav")) {
+            AssetPool.getSound("assets/sounds/theme.wav").stop();
         }
 
-        Window.getWindow().setColor(Constants.COLOR_WHITE);
+        Window.getWindow().setColor(Constants.CAVE_COLOR);
         grid.start();
         cameraControls.start();
 
@@ -59,19 +59,19 @@ public class LevelEditorScene extends Scene {
         Spritesheet items = AssetPool.getSpritesheet("assets/spritesheets/items.png");
         Spritesheet icons = AssetPool.getSpritesheet("assets/spritesheets/icons.png");
 
-        JWindow pipeSelection = new JWindow("Exit Pipe Selection", new Vector2f(-1000, 0), new Vector2f(170, 130));
-        // Add pipes
+        JWindow tunnelSelection = new JWindow("Exit Tunnel Selection", new Vector2f(-1000, 0), new Vector2f(170, 130));
+        // Add tunnels
         for (int i=0; i < 4; i++) {
-            pipeSelection.addUIElement(new Button(icons.sprites.get(i + 5), new Vector2f(0, 0), new Vector2f(32, 32), Prefabs.PIPE_EXIT(i), "Pipe exit"));
+            tunnelSelection.addUIElement(new Button(icons.sprites.get(i + 5), new Vector2f(0, 0), new Vector2f(32, 32), Prefabs.TUNNEL_EXIT(i), "Tunnel exit"));
         }
-        this.addJWindow(pipeSelection);
+        this.addJWindow(tunnelSelection);
 
-        JWindow questionBlockSelector = new JWindow("Question Block Type", new Vector2f(-1000, 0), new Vector2f(140, 100));
-        questionBlockSelector.addUIElement(new ButtonQuestionBlock(0));
-        questionBlockSelector.addUIElement(new ButtonQuestionBlock(1));
-        questionBlockSelector.addUIElement(new ButtonQuestionBlock(2));
-        this.addJWindow(questionBlockSelector);
-        Prefabs.setQuestionBlockWindow(questionBlockSelector);
+        JWindow runeBlockSelector = new JWindow("Rune Block Type", new Vector2f(-1000, 0), new Vector2f(140, 100));
+        runeBlockSelector.addUIElement(new ButtonRuneBlock(0));
+        runeBlockSelector.addUIElement(new ButtonRuneBlock(1));
+        runeBlockSelector.addUIElement(new ButtonRuneBlock(2));
+        this.addJWindow(runeBlockSelector);
+        Prefabs.setRuneBlockWindow(runeBlockSelector);
 
         JWindow blockSelector = new JWindow("Blocks", new Vector2f(20, 320), new Vector2f(520, 305));
         int current = 0;
@@ -87,21 +87,23 @@ public class LevelEditorScene extends Scene {
         }
 
         blockSelector.beginTab("Prefabs");
-        blockSelector.addUIElement(new Button(icons.sprites.get(0), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.MARIO_PREFAB(), "Mario: where you start (only one)"));
-        // Add goombas
+        blockSelector.addUIElement(new Button(icons.sprites.get(0), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.HERO_PREFAB(), "Keeper: where you start (only one)"));
+        // Add mites
         for (int i=0; i < 4; i++) {
-            blockSelector.addUIElement(new Button(icons.sprites.get(i + 1), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.GOOMBA_PREFAB(i), "Goomba enemy"));
+            blockSelector.addUIElement(new Button(icons.sprites.get(i + 1), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.MITE_PREFAB(i), "Cave mite"));
         }
-        blockSelector.addUIElement(new Button(icons.sprites.get(9), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.QUESTION_BLOCK(), "? block: after placing, press Esc and click it to choose coin, power-up or star"));
-        blockSelector.addUIElement(new Button(icons.sprites.get(10), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.BRICK_BLOCK(), "Brick: big Mario can break it"));
-        // Add pipes
+        blockSelector.addUIElement(new Button(icons.sprites.get(9), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.RUNE_BLOCK(), "Rune block: after placing, press Esc and click it to choose ember, power-up or sunSpark"));
+        blockSelector.addUIElement(new Button(icons.sprites.get(10), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.BRICK_BLOCK(), "Brick: a grown keeper can break it"));
+        // Add tunnels
         for (int i=0; i < 4; i++) {
-            blockSelector.addUIElement(new Button(icons.sprites.get(i + 5), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.PIPE_ENTRANCE(i), "Pipe entrance: after placing, press Esc and click it to add its exit"));
+            blockSelector.addUIElement(new Button(icons.sprites.get(i + 5), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.TUNNEL_ENTRANCE(i), "Tunnel entrance: after placing, press Esc and click it to add its exit"));
         }
-        blockSelector.addUIElement(new Button(icons.sprites.get(14), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.COIN(), "Coin"));
-        blockSelector.addUIElement(new Button(icons.sprites.get(15), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.TURTLE(), "Turtle"));
-        blockSelector.addUIElement(new Button(items.sprites.get(6), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.FLAG_TOP(), "Flag top: finishes the level"));
-        blockSelector.addUIElement(new Button(items.sprites.get(33), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.FLAG_POLE(), "Flag pole: finishes the level"));
+        blockSelector.addUIElement(new Button(icons.sprites.get(14), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.EMBER(), "Ember: feeds the lantern"));
+        blockSelector.addUIElement(new Button(icons.sprites.get(15), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.BEETLE(), "Shell beetle"));
+        blockSelector.addUIElement(new Button(items.sprites.get(6), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.EXIT_LAMP(), "Exit lamp: finishes the level"));
+        blockSelector.addUIElement(new Button(items.sprites.get(33), new Vector2f(0, 0), new Vector2f(44, 44), Prefabs.EXIT_POST(), "Exit post: finishes the level"));
+        blockSelector.addUIElement(new Button((com.component.Sprite) AssetPool.getSpritesheet("assets/spritesheets/beacon.png")
+                .sprites.get(1), new Vector2f(0, 0), new Vector2f(22, 44), Prefabs.BEACON(), "Beacon: lights up and refills the lantern"));
         blockSelector.endTab();
         this.addJWindow(blockSelector);
 

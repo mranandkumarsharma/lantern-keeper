@@ -13,10 +13,10 @@ public class BreakableBrick extends Brick {
     public void brickHit(GameObject player) {
         PlayerController playerController = player.getComponent(PlayerController.class);
         if (playerController.type == PlayerType.BIG || playerController.type == PlayerType.FIRE) {
-            AssetPool.getSound("assets/sounds/break_block.ogg").play();
+            AssetPool.getSound("assets/sounds/break_block.wav").play();
             Window.getScene().deleteGameObject(this.gameObject);
         } else {
-            AssetPool.getSound("assets/sounds/bump.ogg").play();
+            AssetPool.getSound("assets/sounds/bump.wav").play();
         }
     }
 

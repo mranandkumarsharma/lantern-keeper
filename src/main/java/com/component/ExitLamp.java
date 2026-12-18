@@ -4,7 +4,7 @@ import com.file.Parser;
 import com.jade.Component;
 import com.physics.Trigger;
 
-public class FlagTop extends Component {
+public class ExitLamp extends Component {
     @Override
     public void trigger(Trigger trigger) {
         if (trigger.gameObject.getComponent(PlayerController.class) != null) {
@@ -14,18 +14,18 @@ public class FlagTop extends Component {
 
     @Override
     public Component copy() {
-        return new FlagTop();
+        return new ExitLamp();
     }
 
     @Override
     public String serialize(int tabSize) {
-        return beginObjectProperty("FlagTop", tabSize) +
+        return beginObjectProperty("ExitLamp", tabSize) +
                 closeObjectProperty(tabSize);
     }
 
-    public static FlagTop deserialize() {
+    public static ExitLamp deserialize() {
         Parser.consumeEndObjectProperty();
 
-        return new FlagTop();
+        return new ExitLamp();
     }
 }

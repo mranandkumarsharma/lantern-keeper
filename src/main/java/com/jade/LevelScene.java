@@ -5,10 +5,16 @@ import com.dataStructure.AssetPool;
 import com.dataStructure.Tuple;
 import com.physics.BoxBounds;
 import com.util.Constants;
+import java.util.List;
+import java.util.ArrayList;
+import org.joml.Vector3f;
+import com.renderer.Darkness;
 
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE;
 
 public class LevelScene extends Scene {
+    private final Lantern lantern = new Lantern();
+    private Darkness darkness;
 
     public LevelScene(String name) {
         super.Scene(name);
@@ -17,13 +23,46 @@ public class LevelScene extends Scene {
     @Override
     public void init() {
         importLevel(Constants.CURRENT_LEVEL);
-        Window.getWindow().setColor(Constants.SKY_COLOR);
-        AssetPool.getSound("assets/sounds/main-theme-overworld.ogg").play();
+        Window.getWindow().setColor(Constants.CAVE_COLOR);
+        AssetPool.getSound("assets/sounds/theme.wav").play();
     }
 
 
+    public Lantern lantern() {
+        return lantern;
+    }
+
+    @Override
+    public void render() {
+        super.render();
+        if (darkness == null) darkness = new Darkness();
+
+        List<Vector3f> lights = new ArrayList<>();
+        GameObject hero = findObjectWithComponent(PlayerController.class);
+        if (hero != null) {
+            lights.add(light(hero, lantern.radius()));
+        }
+        int beacons = 0, lit = 0;
+        for (GameObject go : getGameObjectsWithComponent(Beacon.class)) {
+            beacons++;
+            if (go.getComponent(Beacon.class).isLit()) {
+                lit++;
+                Vector3f light = light(go, 230);
+                // Only lights that can be seen use up the shader's slots.
+                if (light.x > -230 && light.x < 1280 + 230) lights.add(light);
+            }
+        }
+        darkness.render(lights, lantern.fuel(), beacons, lit);
+    }
+
+    private Vector3f light(GameObject go, float radius) {
+        return new Vector3f(go.transform.position.x + 16 - camera.position().x,
+                go.transform.position.y + 24 - camera.position().y, radius);
+    }
+
     @Override
     public void update(double dt) {
+        lantern.burn(dt);
         for (GameObject go : gameObjects) {
             if (go.getComponent(PlayerController.class) != null || go.transform.position.x > this.camera.position().x && go.transform.position.x + go.transform.scale.x < this.camera.position().x + 32.0f * 40f + 128) {
                 go.update(dt);

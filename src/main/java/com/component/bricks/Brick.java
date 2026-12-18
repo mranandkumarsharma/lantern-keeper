@@ -1,7 +1,7 @@
 package com.component.bricks;
 
-import com.component.Coin;
-import com.component.GoombaAI;
+import com.component.Ember;
+import com.component.MiteAI;
 import com.component.PlayerController;
 import com.component.enums.PlayerType;
 import com.dataStructure.Transform;
@@ -30,42 +30,42 @@ public abstract class Brick extends Component {
 
     public abstract void brickHit(GameObject player);
 
-    protected void spawnCoin() {
-        GameObject coin = Prefabs.COIN();
-        coin.transform.position.x = this.gameObject.transform.position.x;
-        coin.transform.position.y = this.gameObject.transform.position.y + this.gameObject.transform.scale.y;
-        Coin coinComp = coin.getComponent(Coin.class);
-        Window.getScene().safeAddGameObject(coin);
-        coin.start();
-        coinComp.collect();
+    protected void spawnEmber() {
+        GameObject ember = Prefabs.EMBER();
+        ember.transform.position.x = this.gameObject.transform.position.x;
+        ember.transform.position.y = this.gameObject.transform.position.y + this.gameObject.transform.scale.y;
+        Ember emberComp = ember.getComponent(Ember.class);
+        Window.getScene().safeAddGameObject(ember);
+        ember.start();
+        emberComp.collect();
     }
 
     protected void spawnPowerup(PlayerType type) {
         GameObject powerup = null;
         if (type == PlayerType.SMALL) {
-            powerup = Prefabs.MUSHROOM_ITEM();
+            powerup = Prefabs.MOSS_LOAF_ITEM();
         } else if (type == PlayerType.BIG) {
-            powerup = Prefabs.FLOWER_ITEM();
+            powerup = Prefabs.FIRE_CRYSTAL_ITEM();
         } else if (type == PlayerType.FIRE) {
-            powerup = Prefabs.COIN();
-        } else if (type == PlayerType.STAR) {
-            powerup = Prefabs.COIN();
+            powerup = Prefabs.EMBER();
+        } else if (type == PlayerType.SUN_SPARK) {
+            powerup = Prefabs.EMBER();
         }
         powerup.transform.position.x = this.gameObject.transform.position.x;
         powerup.transform.position.y = this.gameObject.transform.position.y + this.gameObject.transform.scale.y;
-        if (powerup.getComponent(Coin.class) != null) {
+        if (powerup.getComponent(Ember.class) != null) {
             powerup.start();
-            powerup.getComponent(Coin.class).collect();
+            powerup.getComponent(Ember.class).collect();
         }
         Window.getScene().safeAddGameObject(powerup);
     }
 
-    protected void spawnStar() {
-        GameObject star = Prefabs.STAR();
+    protected void spawnSunSpark() {
+        GameObject sunSpark = Prefabs.SUN_SPARK();
 
-        star.transform.position.x = this.gameObject.transform.position.x;
-        star.transform.position.y = this.gameObject.transform.position.y + this.gameObject.transform.scale.y;
-        Window.getScene().safeAddGameObject(star);
+        sunSpark.transform.position.x = this.gameObject.transform.position.x;
+        sunSpark.transform.position.y = this.gameObject.transform.position.y + this.gameObject.transform.scale.y;
+        Window.getScene().safeAddGameObject(sunSpark);
     }
 
     @Override
@@ -106,8 +106,8 @@ public abstract class Brick extends Component {
             brickHit(coll.gameObject);
         }
 
-        if (coll.side == CollisionSide.TOP && doAnimation && movingUp &&coll.gameObject.getComponent(GoombaAI.class) != null) {
-            coll.gameObject.getComponent(GoombaAI.class).die(false);
+        if (coll.side == CollisionSide.TOP && doAnimation && movingUp &&coll.gameObject.getComponent(MiteAI.class) != null) {
+            coll.gameObject.getComponent(MiteAI.class).die(false);
         }
     }
 }

@@ -2,8 +2,8 @@ package com.file;
 
 import com.component.*;
 import com.component.bricks.BreakableBrick;
-import com.component.bricks.CoinBrick;
-import com.component.bricks.QuestionBlock;
+import com.component.bricks.EmberBrick;
+import com.component.bricks.RuneBlock;
 import com.jade.Component;
 import com.jade.GameObject;
 import com.physics.BoxBounds;
@@ -220,24 +220,26 @@ public class Parser {
                 return Rigidbody.deserialize();
             case "PlayerController":
                 return PlayerController.deserialize();
-            case "CoinBrick":
-                return CoinBrick.deserialize();
-            case "QuestionBlock":
-                return QuestionBlock.deserialize();
+            case "EmberBrick":
+                return EmberBrick.deserialize();
+            case "RuneBlock":
+                return RuneBlock.deserialize();
             case "BreakableBrick":
                 return BreakableBrick.deserialize();
-            case "GoombaAI":
-                return GoombaAI.deserialize();
-            case "Pipe":
-                return Pipe.deserialize();
-            case "Coin":
-                return Coin.deserialize();
-            case "TurtleAI":
-                return TurtleAI.deserialize();
-            case "FlagTop":
-                return FlagTop.deserialize();
-            case "FlagPole":
-                return FlagPole.deserialize();
+            case "MiteAI":
+                return MiteAI.deserialize();
+            case "Tunnel":
+                return Tunnel.deserialize();
+            case "Ember":
+                return Ember.deserialize();
+            case "BeetleAI":
+                return BeetleAI.deserialize();
+            case "Beacon":
+                return Beacon.deserialize();
+            case "ExitLamp":
+                return ExitLamp.deserialize();
+            case "ExitPost":
+                return ExitPost.deserialize();
             default:
                 assert false : ("Could not find component '" + componentTitle + "' at line: " + Parser.line);
         }
@@ -259,8 +261,8 @@ public class Parser {
                 return ZIndexButton.deserialize();
             case "LineBreak":
                 return LineBreak.deserialize();
-            case "ButtonQuestionBlock":
-                return ButtonQuestionBlock.deserialize();
+            case "ButtonRuneBlock":
+                return ButtonRuneBlock.deserialize();
             default:
                 assert false : "Could not find component '" + componentTitle + "' at line: " + Parser.line;
         }

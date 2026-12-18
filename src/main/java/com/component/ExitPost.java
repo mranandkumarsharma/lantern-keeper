@@ -5,7 +5,7 @@ import com.file.Parser;
 import com.jade.Component;
 import com.physics.Trigger;
 
-public class FlagPole extends Component {
+public class ExitPost extends Component {
 
     @Override
     public void trigger(Trigger trigger) {
@@ -16,18 +16,18 @@ public class FlagPole extends Component {
 
     @Override
     public Component copy() {
-        return new FlagPole();
+        return new ExitPost();
     }
 
     @Override
     public String serialize(int tabSize) {
-        return beginObjectProperty("FlagPole", tabSize) +
+        return beginObjectProperty("ExitPost", tabSize) +
                 closeObjectProperty(tabSize);
     }
 
-    public static FlagPole deserialize() {
+    public static ExitPost deserialize() {
         Parser.consumeEndObjectProperty();
 
-        return new FlagPole();
+        return new ExitPost();
     }
 }

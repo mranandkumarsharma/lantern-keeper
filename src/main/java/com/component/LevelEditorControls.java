@@ -6,7 +6,7 @@ import java.util.Deque;
 
 import java.util.ArrayDeque;
 
-import com.component.bricks.QuestionBlock;
+import com.component.bricks.RuneBlock;
 import com.dataStructure.Tuple;
 import com.jade.*;
 import com.renderer.RenderComponent;
@@ -35,8 +35,8 @@ public class LevelEditorControls extends Component {
     private List<GameObject> selected;
     private GameObject objToCopy = null;
 
-    private boolean questionBlockSelected = false;
-    private boolean pipeSelected = false;
+    private boolean runeBlockSelected = false;
+    private boolean tunnelSelected = false;
 
     /** One object added or removed; a stroke is everything done by one press. */
     private static final class Change {
@@ -67,14 +67,14 @@ public class LevelEditorControls extends Component {
         renderer.sprite = objToCopy.getComponent(SpriteRenderer.class).sprite;
         renderer.color = Constants.COLOR_HALF_ALPHA;
 
-        // Fancy footwork if its a pipe...
+        // Fancy footwork if its a tunnel...
         // I need to make sure it calls the constructor and not the copy method
         // so that it has a unique id
-        if (objToCopy.getComponent(Pipe.class) != null) {
+        if (objToCopy.getComponent(Tunnel.class) != null) {
             this.objToCopy = objToCopy.copy();
-            Pipe pipe = this.objToCopy.getComponent(Pipe.class);
-            this.objToCopy.removeComponent(Pipe.class);
-            this.objToCopy.addComponent(new Pipe(pipe.isEntrance(), pipe.getType()));
+            Tunnel tunnel = this.objToCopy.getComponent(Tunnel.class);
+            this.objToCopy.removeComponent(Tunnel.class);
+            this.objToCopy.addComponent(new Tunnel(tunnel.isEntrance(), tunnel.getType()));
             this.gameObject.transform.scale.x = 64;
             this.gameObject.transform.scale.y = 64;
         } else {
@@ -102,27 +102,27 @@ public class LevelEditorControls extends Component {
         if (objToCopy == null || Window.getScene().inJWindow(MouseListener.positionScreenCoords())) return;
 
         float x = screenX * gridWidth, y = screenY * gridHeight;
-        boolean isMario = objToCopy.getComponent(PlayerController.class) != null;
-        // Pipes are two tiles wide and high, so test areas, not just the corner cell.
+        boolean isHero = objToCopy.getComponent(PlayerController.class) != null;
+        // Tunnels are two tiles wide and high, so test areas, not just the corner cell.
         for (GameObject other : objectsIn(x, y, x + Math.abs(gameObject.transform.scale.x),
                 y + Math.abs(gameObject.transform.scale.y))) {
-            if (!isMario || other.getComponent(PlayerController.class) == null) return;
+            if (!isHero || other.getComponent(PlayerController.class) == null) return;
         }
 
         GameObject object = objToCopy.copy();
         object.removeComponent(LevelEditorControls.class);
-        Pipe pipe = object.getComponent(Pipe.class);
-        if (pipe != null) {
-            // Every pipe needs its own id.
-            object.removeComponent(Pipe.class);
-            object.addComponent(new Pipe(pipe.isEntrance(), pipe.getType()));
+        Tunnel tunnel = object.getComponent(Tunnel.class);
+        if (tunnel != null) {
+            // Every tunnel needs its own id.
+            object.removeComponent(Tunnel.class);
+            object.addComponent(new Tunnel(tunnel.isEntrance(), tunnel.getType()));
         }
         object.transform.position = new Vector2f(x, y);
         object.zIndex = Constants.Z_INDEX;
         object.start();
 
-        if (isMario) {
-            // There is only one Mario: placing him again moves him.
+        if (isHero) {
+            // There is only one Hero: placing him again moves him.
             LevelEditorScene scene = (LevelEditorScene) Window.getScene();
             for (GameObject old : scene.getGameObjectsWithComponent(PlayerController.class)) {
                 remove(old);
@@ -188,7 +188,7 @@ public class LevelEditorControls extends Component {
     private List<Change> invert(List<Change> changes) {
         deselectAll();
         // Work out the net effect first: an object added and then removed within
-        // one stroke (dragging Mario does that) must not come back.
+        // one stroke (dragging Hero does that) must not come back.
         List<GameObject> restore = new ArrayList<>();
         List<Change> done = new ArrayList<>();
         for (int i = changes.size() - 1; i >= 0; i--) {
@@ -244,34 +244,34 @@ public class LevelEditorControls extends Component {
     }
 
     private void selectGameObject() {
-        if (questionBlockSelected) {
+        if (runeBlockSelected) {
             deselectAll();
-            questionBlockSelected = false;
-        } else if (pipeSelected) {
+            runeBlockSelected = false;
+        } else if (tunnelSelected) {
             deselectAll();
-            pipeSelected = false;
+            tunnelSelected = false;
         }
 
         Tuple<Integer> gridPos = new Tuple<>((int)(screenX * gridWidth), (int)(screenY * gridHeight), Constants.Z_INDEX);
         GameObject obj = Window.getScene().getWorldPartition().get(gridPos);
         if (obj != null) {
-            QuestionBlock questionBlock = obj.getComponent(QuestionBlock.class);
-            Pipe pipe = obj.getComponent(Pipe.class);
-            if (questionBlock == null && !selected.contains(obj) && pipe == null) {
+            RuneBlock runeBlock = obj.getComponent(RuneBlock.class);
+            Tunnel tunnel = obj.getComponent(Tunnel.class);
+            if (runeBlock == null && !selected.contains(obj) && tunnel == null) {
                 obj.getComponent(SpriteRenderer.class).color = Constants.COLOR_GREEN;
                 selected.add(obj);
-            } else if (questionBlock != null) {
+            } else if (runeBlock != null) {
                 deselectAll();
                 obj.getComponent(SpriteRenderer.class).color = Constants.COLOR_GREEN;
                 selected.add(obj);
-                questionBlock.blockSelected();
-                questionBlockSelected = true;
-            } else if (pipe != null) {
+                runeBlock.blockSelected();
+                runeBlockSelected = true;
+            } else if (tunnel != null) {
                 deselectAll();
                 obj.getComponent(SpriteRenderer.class).color = Constants.COLOR_RED;
                 selected.add(obj);
-                pipe.blockSelected();
-                pipeSelected = true;
+                tunnel.blockSelected();
+                tunnelSelected = true;
             } else {
                 obj.getComponent(SpriteRenderer.class).color = Constants.COLOR_WHITE;
                 selected.remove(obj);
@@ -282,10 +282,10 @@ public class LevelEditorControls extends Component {
     private void deselectAll() {
         for (GameObject go : selected) {
             go.getComponent(SpriteRenderer.class).color = Constants.COLOR_WHITE;
-            if (go.getComponent(QuestionBlock.class) != null) {
-                go.getComponent(QuestionBlock.class).deselectBlock();
-            } else if (go.getComponent(Pipe.class) != null) {
-                go.getComponent(Pipe.class).blockDeselected();
+            if (go.getComponent(RuneBlock.class) != null) {
+                go.getComponent(RuneBlock.class).deselectBlock();
+            } else if (go.getComponent(Tunnel.class) != null) {
+                go.getComponent(Tunnel.class).blockDeselected();
             }
         }
         selected.clear();

@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.zip.ZipFile;
 
 /**
- * What a new level starts with. Every level has the same base (ground, Mario,
+ * What a new level starts with. Every level has the same base (ground, the keeper,
  * flag); the difficulty decides the gaps, enemies and blocks added to it.
  */
 public final class LevelTemplate {
@@ -39,29 +39,29 @@ public final class LevelTemplate {
 
     public static List<GameObject> build(String difficulty) {
         List<GameObject> objects = new ArrayList<>();
-        int[] gaps, goombas, turtles, coins, bricks;
+        int[] gaps, mites, beetles, embers, bricks;
         int gapWidth = 2;
         if (difficulty.equals(MEDIUM)) {
             gaps = new int[]{30, 55, 78};
-            goombas = new int[]{18, 26, 42, 50, 68, 88};
-            turtles = new int[]{63};
-            coins = new int[]{30, 31, 55, 56};
+            mites = new int[]{18, 26, 42, 50, 68, 88};
+            beetles = new int[]{63};
+            embers = new int[]{30, 31, 55, 56};
             bricks = new int[]{20, 21, 22, 70, 71};
         } else if (difficulty.equals(HARD)) {
             gapWidth = 3;
             gaps = new int[]{22, 36, 50, 64, 76, 90};
-            goombas = new int[]{14, 17, 31, 33, 45, 47, 59, 72, 85, 87};
-            turtles = new int[]{28, 58, 97};
-            coins = new int[]{23, 51, 77};
+            mites = new int[]{14, 17, 31, 33, 45, 47, 59, 72, 85, 87};
+            beetles = new int[]{28, 58, 97};
+            embers = new int[]{23, 51, 77};
             bricks = new int[]{42, 43};
         } else if (difficulty.equals(EASY)) {
             gaps = new int[0];
-            goombas = new int[]{24, 48, 72};
-            turtles = new int[0];
-            coins = new int[]{14, 15, 16, 36, 37, 38, 60, 61, 62};
+            mites = new int[]{24, 48, 72};
+            beetles = new int[0];
+            embers = new int[]{14, 15, 16, 36, 37, 38, 60, 61, 62};
             bricks = new int[]{20, 21, 22, 44, 45};
         } else {
-            gaps = goombas = turtles = coins = bricks = new int[0];
+            gaps = mites = beetles = embers = bricks = new int[0];
         }
 
         Sprite ground = sprite("decorationsAndBlocks", 0);
@@ -79,13 +79,17 @@ public final class LevelTemplate {
                 tile.transform.position.y = y * 32;
             }
         }
-        add(objects, Prefabs.MARIO_PREFAB(), 3, 2);
-        for (int x : goombas) add(objects, Prefabs.GOOMBA_PREFAB(0), x, 2);
-        for (int x : turtles) add(objects, Prefabs.TURTLE(), x, 2);
-        for (int x : coins) add(objects, Prefabs.COIN(), x, 4);
+        add(objects, Prefabs.HERO_PREFAB(), 3, 2);
+        for (int x : mites) add(objects, Prefabs.MITE_PREFAB(0), x, 2);
+        for (int x : beetles) add(objects, Prefabs.BEETLE(), x, 2);
+        for (int x : embers) add(objects, Prefabs.EMBER(), x, 4);
         for (int x : bricks) add(objects, Prefabs.BRICK_BLOCK(), x, 5);
-        for (int y = 2; y < 10; y++) add(objects, Prefabs.FLAG_POLE(), FLAG_TILE, y);
-        add(objects, Prefabs.FLAG_TOP(), FLAG_TILE, 10);
+        int[] beaconTiles = difficulty.equals(EASY) ? new int[]{28, 52, 76}
+                : difficulty.equals(MEDIUM) ? new int[]{40, 74}
+                : difficulty.equals(HARD) ? new int[]{56} : new int[0];
+        for (int x : beaconTiles) add(objects, Prefabs.BEACON(), x, 2);
+        for (int y = 2; y < 10; y++) add(objects, Prefabs.EXIT_POST(), FLAG_TILE, y);
+        add(objects, Prefabs.EXIT_LAMP(), FLAG_TILE, 10);
         return objects;
     }
 

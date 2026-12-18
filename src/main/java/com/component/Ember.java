@@ -6,7 +6,7 @@ import com.jade.Component;
 import com.jade.Window;
 import com.physics.Trigger;
 
-public class Coin extends Component {
+public class Ember extends Component {
     private boolean doCollectAnimation = false;
     private float distanceY = 20;
 
@@ -26,10 +26,14 @@ public class Coin extends Component {
 
     public void collect() {
         if (doCollectAnimation) return;
-        AssetPool.getSound("assets/sounds/coin.ogg").play();
+        AssetPool.getSound("assets/sounds/ember.wav").play();
         this.doCollectAnimation = true;
-        this.machine.trigger("CollectCoin");
-        System.out.println("Collect coin!");
+        // Embers are embers: each one feeds the lantern.
+        if (Window.getScene() instanceof com.jade.LevelScene) {
+            ((com.jade.LevelScene) Window.getScene()).lantern().refill(0.2f);
+        }
+        this.machine.trigger("CollectEmber");
+        System.out.println("Collect ember!");
     }
 
     @Override
@@ -52,18 +56,18 @@ public class Coin extends Component {
 
     @Override
     public Component copy() {
-        return new Coin();
+        return new Ember();
     }
 
     @Override
     public String serialize(int tabSize) {
-        return beginObjectProperty("Coin", tabSize) +
+        return beginObjectProperty("Ember", tabSize) +
                 closeObjectProperty(tabSize);
     }
 
-    public static Coin deserialize() {
+    public static Ember deserialize() {
         Parser.consumeEndObjectProperty();
 
-        return new Coin();
+        return new Ember();
     }
 }

@@ -4,37 +4,36 @@ import com.component.enums.PlayerType;
 import com.file.Parser;
 import com.jade.Component;
 import com.jade.Window;
+import com.physics.Collision;
 import com.physics.Trigger;
 
-public class Star extends Component {
-
-    @Override
-    public void update(double dt) {
-
-    }
+public class FireCrystal extends Component {
+    private boolean collected = false;
 
     @Override
     public void trigger(Trigger trigger) {
-        if (trigger.gameObject.getComponent(PlayerController.class) != null) {
-            trigger.gameObject.getComponent(PlayerController.class).setState(PlayerType.STAR);
+        PlayerController player = trigger.gameObject.getComponent(PlayerController.class);
+        if (player != null && !collected) {
+            player.setState(PlayerType.FIRE);
             Window.getScene().deleteGameObject(this.gameObject);
+            this.collected = true;
         }
     }
 
     @Override
     public Component copy() {
-        return new Star();
+        return new FireCrystal();
     }
 
     @Override
     public String serialize(int tabSize) {
-        return beginObjectProperty("Star", tabSize) +
+        return beginObjectProperty("FireCrystal", tabSize) +
                 closeObjectProperty(tabSize);
     }
 
-    public static Star deserialize() {
+    public static FireCrystal deserialize() {
         Parser.consumeEndObjectProperty();
 
-        return new Star();
+        return new FireCrystal();
     }
 }

@@ -45,11 +45,11 @@ public class Fireball extends Component {
 
     @Override
     public void trigger(Trigger trigger) {
-        if (trigger.gameObject.getComponent(GoombaAI.class) != null) {
-            trigger.gameObject.getComponent(GoombaAI.class).die(false);
+        if (trigger.gameObject.getComponent(MiteAI.class) != null) {
+            trigger.gameObject.getComponent(MiteAI.class).die(false);
             Window.getScene().deleteGameObject(this.gameObject);
-        } else if (trigger.gameObject.getComponent(TurtleAI.class) != null) {
-            trigger.gameObject.getComponent(TurtleAI.class).turnIntoShell();
+        } else if (trigger.gameObject.getComponent(BeetleAI.class) != null) {
+            trigger.gameObject.getComponent(BeetleAI.class).turnIntoShell();
             Window.getScene().deleteGameObject(this.gameObject);
         }
     }

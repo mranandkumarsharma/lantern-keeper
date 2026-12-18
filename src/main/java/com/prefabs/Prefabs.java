@@ -2,7 +2,7 @@ package com.prefabs;
 
 import com.component.*;
 import com.component.bricks.BreakableBrick;
-import com.component.bricks.QuestionBlock;
+import com.component.bricks.RuneBlock;
 import com.dataStructure.AssetPool;
 import com.dataStructure.Transform;
 import com.jade.GameObject;
@@ -16,33 +16,33 @@ import java.util.Arrays;
 import java.util.List;
 
 public class Prefabs {
-    private static JWindow questionBlockWindow = null;
+    private static JWindow runeBlockWindow = null;
 
-    public static void setQuestionBlockWindow(JWindow window) {
-        questionBlockWindow = window;
+    public static void setRuneBlockWindow(JWindow window) {
+        runeBlockWindow = window;
     }
 
-    public static GameObject MARIO_PREFAB() {
-        GameObject player = new GameObject("Mario_Prefab", new Transform(new Vector2f()), 0);
+    public static GameObject HERO_PREFAB() {
+        GameObject player = new GameObject("Hero_Prefab", new Transform(new Vector2f()), 0);
 
         Spritesheet characterSprites = AssetPool.getSpritesheet("assets/spritesheets/character_and_enemies_32.png");
         Spritesheet bigSprites = AssetPool.getSpritesheet("assets/spritesheets/character_and_enemies_64.png");
 
         AnimationMachine playerMachine = new AnimationMachine();
-        // Small mario animations
+        // Small hero animations
         Animation idle = new Animation("Idle", 0.1f, characterSprites.sprites.subList(0, 1), false);
         Animation run = new Animation("Run", 0.1f, characterSprites.sprites.subList(0, 4), true);
         Animation jump = new Animation("Jump", 0.1f, characterSprites.sprites.subList(4, 6), false);
         Animation swim = new Animation("Swim", 0.1f, characterSprites.sprites.subList(9, 14), true);
         playerMachine.setStartAnimation("Idle");
 
-        // Big mario animations
+        // Big hero animations
         Animation bigIdle = new Animation("BigIdle", 0.1f, bigSprites.sprites.subList(0, 1), false);
         Animation bigRun = new Animation("BigRun", 0.1f, bigSprites.sprites.subList(0, 4), true);
         Animation bigJump = new Animation("BigJump", 0.1f, bigSprites.sprites.subList(4, 6), false);
         Animation bigSwim = new Animation("BigSwim", 0.1f, bigSprites.sprites.subList(9, 14), true);
 
-        // Fire mario animations
+        // Fire hero animations
         Animation fireIdle = new Animation("FireIdle", 0.1f, bigSprites.sprites.subList(21, 22), false);
         Animation fireRun = new Animation("FireRun", 0.1f, bigSprites.sprites.subList(21, 25), true);
         Animation fireJump = new Animation("FireJump", 0.1f, bigSprites.sprites.subList(25, 27), false);
@@ -157,15 +157,15 @@ public class Prefabs {
         return player;
     }
 
-    public static GameObject GOOMBA_PREFAB(int type) {
-        GameObject goomba = new GameObject("Goomba_Prefab", new Transform(new Vector2f()), 0);
+    public static GameObject MITE_PREFAB(int type) {
+        GameObject mite = new GameObject("Mite_Prefab", new Transform(new Vector2f()), 0);
 
         Spritesheet characterSprites = AssetPool.getSpritesheet("assets/spritesheets/character_and_enemies_32.png");
 
-        AnimationMachine goombaMachine = new AnimationMachine();
+        AnimationMachine miteMachine = new AnimationMachine();
         Animation walk = null;
         Animation squash = null;
-        goombaMachine.setStartAnimation("Walk");
+        miteMachine.setStartAnimation("Walk");
 
         switch (type) {
             case 1:
@@ -193,56 +193,56 @@ public class Prefabs {
         // SQUASH
         squash.addStateTransfer("StartWalk", "Walk");
 
-        goombaMachine.addAnimation(walk);
-        goombaMachine.addAnimation(squash);
+        miteMachine.addAnimation(walk);
+        miteMachine.addAnimation(squash);
 
-        goomba.addComponent(goombaMachine);
+        mite.addComponent(miteMachine);
 
-        goomba.addComponent(new SpriteRenderer(goombaMachine.getPreviewSprite()));
-        goomba.transform.scale.x = 32;
-        goomba.transform.scale.y = 32;
+        mite.addComponent(new SpriteRenderer(miteMachine.getPreviewSprite()));
+        mite.transform.scale.x = 32;
+        mite.transform.scale.y = 32;
 
-        goomba.addComponent(new BoxBounds(32, 32, false, false));
-        goomba.addComponent(new Rigidbody());
-        goomba.addComponent(new GoombaAI());
+        mite.addComponent(new BoxBounds(32, 32, false, false));
+        mite.addComponent(new Rigidbody());
+        mite.addComponent(new MiteAI());
 
-        return goomba;
+        return mite;
     }
 
-    public static GameObject TURTLE() {
-        GameObject turtle = new GameObject("Goomba_Prefab", new Transform(new Vector2f()), 0);
+    public static GameObject BEETLE() {
+        GameObject beetle = new GameObject("Mite_Prefab", new Transform(new Vector2f()), 0);
 
-        Spritesheet turtleSprites = AssetPool.getSpritesheet("assets/spritesheets/turtle.png");
+        Spritesheet beetleSprites = AssetPool.getSpritesheet("assets/spritesheets/beetle.png");
 
-        AnimationMachine turtleMachine = new AnimationMachine();
-        Animation walk = new Animation("Walk", 0.2f, turtleSprites.sprites.subList(0, 2), true);
-        Animation spin = new Animation("Spin", 0.1f, turtleSprites.sprites.subList(2, 4), true);
-        turtleMachine.setStartAnimation("Walk");
+        AnimationMachine beetleMachine = new AnimationMachine();
+        Animation walk = new Animation("Walk", 0.2f, beetleSprites.sprites.subList(0, 2), true);
+        Animation spin = new Animation("Spin", 0.1f, beetleSprites.sprites.subList(2, 4), true);
+        beetleMachine.setStartAnimation("Walk");
 
         // Switch to spin
         walk.addStateTransfer("StartSpin", "Spin");
 
-        turtleMachine.addAnimation(walk);
-        turtleMachine.addAnimation(spin);
+        beetleMachine.addAnimation(walk);
+        beetleMachine.addAnimation(spin);
 
-        turtle.addComponent(turtleMachine);
+        beetle.addComponent(beetleMachine);
 
-        turtle.addComponent(new SpriteRenderer(turtleMachine.getPreviewSprite()));
-        turtle.transform.scale.x = 32;
-        turtle.transform.scale.y = 48;
+        beetle.addComponent(new SpriteRenderer(beetleMachine.getPreviewSprite()));
+        beetle.transform.scale.x = 32;
+        beetle.transform.scale.y = 48;
 
-        turtle.addComponent(new BoxBounds(32, 48, false, false));
-        turtle.addComponent(new Rigidbody());
-        turtle.addComponent(new TurtleAI());
+        beetle.addComponent(new BoxBounds(32, 48, false, false));
+        beetle.addComponent(new Rigidbody());
+        beetle.addComponent(new BeetleAI());
 
-        return turtle;
+        return beetle;
     }
 
-    public static GameObject QUESTION_BLOCK() {
+    public static GameObject RUNE_BLOCK() {
         Spritesheet items = AssetPool.getSpritesheet("assets/spritesheets/items.png");
 
         // Set up animation machine
-        AnimationMachine questionBlockMachine = new AnimationMachine();
+        AnimationMachine runeBlockMachine = new AnimationMachine();
 
         List<Float> waitTimeIdle = new ArrayList<>(Arrays.asList(0.4f, 0.2f, 0.2f));
         Animation idle = new Animation("Idle", waitTimeIdle, items.sprites.subList(0, 3), true);
@@ -250,23 +250,23 @@ public class Prefabs {
 
         idle.addStateTransfer("HitBlock", "BlockHit");
 
-        questionBlockMachine.addAnimation(idle);
-        questionBlockMachine.addAnimation(blockHit);
-        questionBlockMachine.setStartAnimation("Idle");
+        runeBlockMachine.addAnimation(idle);
+        runeBlockMachine.addAnimation(blockHit);
+        runeBlockMachine.setStartAnimation("Idle");
 
         // Create game object and add components
-        GameObject questionBlock = new GameObject("Question_Block_Prefab", new Transform(new Vector2f()), 0);
+        GameObject runeBlock = new GameObject("Rune_Block_Prefab", new Transform(new Vector2f()), 0);
 
-        questionBlock.addComponent(questionBlockMachine);
-        questionBlock.addComponent(new SpriteRenderer(questionBlockMachine.getPreviewSprite()));
+        runeBlock.addComponent(runeBlockMachine);
+        runeBlock.addComponent(new SpriteRenderer(runeBlockMachine.getPreviewSprite()));
 
-        questionBlock.addComponent(new QuestionBlock(questionBlockWindow.getTitle()));
-        questionBlock.addComponent(new BoxBounds(Constants.TILE_WIDTH, Constants.TILE_HEIGHT, true, false));
+        runeBlock.addComponent(new RuneBlock(runeBlockWindow.getTitle()));
+        runeBlock.addComponent(new BoxBounds(Constants.TILE_WIDTH, Constants.TILE_HEIGHT, true, false));
 
-        questionBlock.transform.scale.x = 32;
-        questionBlock.transform.scale.y = 32;
+        runeBlock.transform.scale.x = 32;
+        runeBlock.transform.scale.y = 32;
 
-        return questionBlock;
+        return runeBlock;
     }
 
     public static GameObject BRICK_BLOCK() {
@@ -283,7 +283,7 @@ public class Prefabs {
         return brickBlock;
     }
 
-    public static GameObject COIN() {
+    public static GameObject EMBER() {
         Spritesheet items = AssetPool.getSpritesheet("assets/spritesheets/items.png");
 
         // Set up animation machine
@@ -293,116 +293,130 @@ public class Prefabs {
         Animation idle = new Animation("Idle", waitTimes, items.sprites.subList(7, 10), true);
         Animation collect = new Animation("Collect", 0.1f, items.sprites.subList(7, 8), false);
 
-        idle.addStateTransfer("CollectCoin", "Collect");
+        idle.addStateTransfer("CollectEmber", "Collect");
 
         machine.addAnimation(idle);
         machine.addAnimation(collect);
         machine.setStartAnimation("Idle");
 
         // Add components
-        GameObject coin = new GameObject("Coin_Prefab", new Transform(new Vector2f()), 0);
-        coin.addComponent(machine);
+        GameObject ember = new GameObject("Ember_Prefab", new Transform(new Vector2f()), 0);
+        ember.addComponent(machine);
 
-        coin.addComponent(new Coin());
-        coin.addComponent(new BoxBounds(32, 32, false, true));
-        coin.addComponent(new SpriteRenderer(machine.getPreviewSprite()));
+        ember.addComponent(new Ember());
+        ember.addComponent(new BoxBounds(32, 32, false, true));
+        ember.addComponent(new SpriteRenderer(machine.getPreviewSprite()));
 
-        coin.transform.scale.x = 32;
-        coin.transform.scale.y = 32;
+        ember.transform.scale.x = 32;
+        ember.transform.scale.y = 32;
 
-        return coin;
+        return ember;
     }
 
-    public static GameObject MUSHROOM_ITEM() {
+    public static GameObject MOSS_LOAF_ITEM() {
         Spritesheet items = AssetPool.getSpritesheet("assets/spritesheets/items.png");
 
         // Add components
-        GameObject mushroom = new GameObject("Mushroom_Item_Prefab", new Transform(new Vector2f()), 0);
-        mushroom.addComponent(new Mushroom());
-        mushroom.addComponent(new BoxBounds(32, 32, false, true));
-        mushroom.addComponent(new SpriteRenderer(items.sprites.get(10)));
-        mushroom.addComponent(new Rigidbody());
+        GameObject mossLoaf = new GameObject("MossLoaf_Item_Prefab", new Transform(new Vector2f()), 0);
+        mossLoaf.addComponent(new MossLoaf());
+        mossLoaf.addComponent(new BoxBounds(32, 32, false, true));
+        mossLoaf.addComponent(new SpriteRenderer(items.sprites.get(10)));
+        mossLoaf.addComponent(new Rigidbody());
 
-        mushroom.transform.scale.x = 32;
-        mushroom.transform.scale.y = 32;
+        mossLoaf.transform.scale.x = 32;
+        mossLoaf.transform.scale.y = 32;
 
-        return mushroom;
+        return mossLoaf;
     }
 
-    public static GameObject FLOWER_ITEM() {
+    public static GameObject FIRE_CRYSTAL_ITEM() {
         Spritesheet items = AssetPool.getSpritesheet("assets/spritesheets/items.png");
 
         // Add components
-        GameObject flower = new GameObject("Flower_Item_Prefab", new Transform(new Vector2f()), 0);
-        flower.addComponent(new Flower());
-        flower.addComponent(new BoxBounds(32, 32, false, true));
-        flower.addComponent(new SpriteRenderer(items.sprites.get(20)));
-        flower.addComponent(new Rigidbody());
+        GameObject fireCrystal = new GameObject("FireCrystal_Item_Prefab", new Transform(new Vector2f()), 0);
+        fireCrystal.addComponent(new FireCrystal());
+        fireCrystal.addComponent(new BoxBounds(32, 32, false, true));
+        fireCrystal.addComponent(new SpriteRenderer(items.sprites.get(20)));
+        fireCrystal.addComponent(new Rigidbody());
 
-        flower.transform.scale.x = 32;
-        flower.transform.scale.y = 32;
+        fireCrystal.transform.scale.x = 32;
+        fireCrystal.transform.scale.y = 32;
 
-        return flower;
+        return fireCrystal;
     }
 
-    public static GameObject PIPE_ENTRANCE(int sprite) {
-        Spritesheet pipes = AssetPool.getSpritesheet("assets/spritesheets/pipes.png");
+    public static GameObject TUNNEL_ENTRANCE(int sprite) {
+        Spritesheet tunnels = AssetPool.getSpritesheet("assets/spritesheets/tunnels.png");
 
         // Create gameobject and add components
-        GameObject pipe = new GameObject("Pipe_Prefab", new Transform(new Vector2f()), 0);
-        pipe.addComponent(new BoxBounds(64, 64, true, false));
-        pipe.addComponent(new SpriteRenderer(pipes.sprites.get(sprite)));
-        pipe.addComponent(new Pipe(true, sprite));
+        GameObject tunnel = new GameObject("Tunnel_Prefab", new Transform(new Vector2f()), 0);
+        tunnel.addComponent(new BoxBounds(64, 64, true, false));
+        tunnel.addComponent(new SpriteRenderer(tunnels.sprites.get(sprite)));
+        tunnel.addComponent(new Tunnel(true, sprite));
 
-        pipe.transform.scale.x = 64;
-        pipe.transform.scale.y = 64;
+        tunnel.transform.scale.x = 64;
+        tunnel.transform.scale.y = 64;
 
-        return pipe;
+        return tunnel;
     }
 
-    public static GameObject PIPE_EXIT(int sprite) {
-        Spritesheet pipes = AssetPool.getSpritesheet("assets/spritesheets/pipes.png");
+    public static GameObject TUNNEL_EXIT(int sprite) {
+        Spritesheet tunnels = AssetPool.getSpritesheet("assets/spritesheets/tunnels.png");
 
         // Create gameObject and add components
-        GameObject pipe = new GameObject("Pipe_Prefab", new Transform(new Vector2f()), 0);
-        pipe.addComponent(new BoxBounds(64, 64, true, false));
-        pipe.addComponent(new SpriteRenderer(pipes.sprites.get(sprite)));
-        pipe.addComponent(new Pipe(false, sprite));
+        GameObject tunnel = new GameObject("Tunnel_Prefab", new Transform(new Vector2f()), 0);
+        tunnel.addComponent(new BoxBounds(64, 64, true, false));
+        tunnel.addComponent(new SpriteRenderer(tunnels.sprites.get(sprite)));
+        tunnel.addComponent(new Tunnel(false, sprite));
 
-        pipe.transform.scale.x = 64;
-        pipe.transform.scale.y = 64;
+        tunnel.transform.scale.x = 64;
+        tunnel.transform.scale.y = 64;
 
-        return pipe;
+        return tunnel;
     }
 
-    public static GameObject FLAG_TOP() {
+    public static GameObject BEACON() {
+        Spritesheet sheet = AssetPool.getSpritesheet("assets/spritesheets/beacon.png");
+
+        GameObject beacon = new GameObject("Beacon_Prefab", new Transform(new Vector2f()), 0);
+        beacon.addComponent(new BoxBounds(32, 64, false, true));
+        beacon.addComponent(new SpriteRenderer((Sprite) sheet.sprites.get(0)));
+        beacon.addComponent(new Beacon());
+
+        beacon.transform.scale.x = 32;
+        beacon.transform.scale.y = 64;
+
+        return beacon;
+    }
+
+    public static GameObject EXIT_LAMP() {
         Spritesheet items = AssetPool.getSpritesheet("assets/spritesheets/items.png");
 
         // Create gameObject add components
-        GameObject flagTop = new GameObject("Flag_Top_Prefab", new Transform(new Vector2f()), 0);
-        flagTop.addComponent(new BoxBounds(32, 32, false, true));
-        flagTop.addComponent(new SpriteRenderer(items.sprites.get(6)));
-        flagTop.addComponent(new FlagTop());
+        GameObject exitLamp = new GameObject("Exit_Lamp_Prefab", new Transform(new Vector2f()), 0);
+        exitLamp.addComponent(new BoxBounds(32, 32, false, true));
+        exitLamp.addComponent(new SpriteRenderer(items.sprites.get(6)));
+        exitLamp.addComponent(new ExitLamp());
 
-        flagTop.transform.scale.x = 32;
-        flagTop.transform.scale.y = 32;
+        exitLamp.transform.scale.x = 32;
+        exitLamp.transform.scale.y = 32;
 
-        return flagTop;
+        return exitLamp;
     }
 
-    public static GameObject FLAG_POLE() {
+    public static GameObject EXIT_POST() {
         Spritesheet items = AssetPool.getSpritesheet("assets/spritesheets/items.png");
 
         // Create gameObject add components
-        GameObject flagTop = new GameObject("Flag_Top_Prefab", new Transform(new Vector2f()), 0);
-        flagTop.addComponent(new BoxBounds(32, 32, false, true));
-        flagTop.addComponent(new SpriteRenderer(items.sprites.get(33)));
-        flagTop.addComponent(new FlagPole());
+        GameObject exitLamp = new GameObject("Exit_Lamp_Prefab", new Transform(new Vector2f()), 0);
+        exitLamp.addComponent(new BoxBounds(32, 32, false, true));
+        exitLamp.addComponent(new SpriteRenderer(items.sprites.get(33)));
+        exitLamp.addComponent(new ExitPost());
 
-        flagTop.transform.scale.x = 32;
-        flagTop.transform.scale.y = 32;
+        exitLamp.transform.scale.x = 32;
+        exitLamp.transform.scale.y = 32;
 
-        return flagTop;
+        return exitLamp;
     }
 
     public static GameObject FIREBALL() {
@@ -421,19 +435,19 @@ public class Prefabs {
         return fireball;
     }
 
-    public static GameObject STAR() {
+    public static GameObject SUN_SPARK() {
         Spritesheet items = AssetPool.getSpritesheet("assets/spritesheets/items.png");
 
         // Create gameObject and add components
-        GameObject star = new GameObject("Star_Prefab", new Transform(new Vector2f()), 0);
-        star.addComponent(new BoxBounds(32, 32, false, true));
-        star.addComponent(new SpriteRenderer(items.sprites.get(24)));
-        star.addComponent(new Rigidbody());
-        star.addComponent(new Star());
+        GameObject sunSpark = new GameObject("SunSpark_Prefab", new Transform(new Vector2f()), 0);
+        sunSpark.addComponent(new BoxBounds(32, 32, false, true));
+        sunSpark.addComponent(new SpriteRenderer(items.sprites.get(24)));
+        sunSpark.addComponent(new Rigidbody());
+        sunSpark.addComponent(new SunSpark());
 
-        star.transform.scale.x = 32;
-        star.transform.scale.y = 32;
+        sunSpark.transform.scale.x = 32;
+        sunSpark.transform.scale.y = 32;
 
-        return star;
+        return sunSpark;
     }
 }

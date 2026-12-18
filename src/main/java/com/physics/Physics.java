@@ -1,7 +1,7 @@
 package com.physics;
 
-import com.component.FlagPole;
-import com.component.FlagTop;
+import com.component.ExitPost;
+import com.component.ExitLamp;
 import com.component.Rigidbody;
 import com.dataStructure.Tuple;
 import com.jade.GameObject;
@@ -80,8 +80,8 @@ public class Physics {
                     Bounds otherBounds = otherGo.getComponent(Bounds.class);
                     if (otherBounds != null && otherBounds.isStatic) {
                         if (Bounds.checkCollision(bounds, otherBounds)) {
-                            if (bounds.gameObject.getComponent(FlagPole.class) != null || bounds.gameObject.getComponent(FlagTop.class) != null ||
-                                    otherBounds.gameObject.getComponent(FlagPole.class) != null || otherBounds.gameObject.getComponent(FlagTop.class) != null) {
+                            if (bounds.gameObject.getComponent(ExitPost.class) != null || bounds.gameObject.getComponent(ExitLamp.class) != null ||
+                                    otherBounds.gameObject.getComponent(ExitPost.class) != null || otherBounds.gameObject.getComponent(ExitLamp.class) != null) {
                                 continue;
                             }
                             Collision collision = Bounds.resolveCollision(bounds, otherBounds);

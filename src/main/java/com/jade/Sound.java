@@ -1,12 +1,18 @@
 package com.jade;
 
+import org.lwjgl.BufferUtils;
+
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.UnsupportedAudioFileException;
+import java.io.File;
+import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
-import java.nio.ShortBuffer;
 
 import static org.lwjgl.openal.AL10.*;
-import static org.lwjgl.stb.STBVorbis.stb_vorbis_decode_filename;
 import static org.lwjgl.system.MemoryStack.*;
-import static org.lwjgl.system.libc.LibCStdlib.free;
 
 public class Sound {
     private int bufferPointer;
@@ -16,34 +22,8 @@ public class Sound {
     private boolean isPlaying = false;
 
     public Sound(String filepath, boolean loops) {
-        //Allocate space to store return information from the function
-        stackPush();
-        IntBuffer channelsBuffer = stackMallocInt(1);
-        stackPush();
-        IntBuffer sampleRateBuffer = stackMallocInt(1);
-
-        ShortBuffer rawAudioBuffer = stb_vorbis_decode_filename(filepath, channelsBuffer, sampleRateBuffer);
-
-        //Retreive the extra information that was stored in the buffers by the function
-        int channels = channelsBuffer.get();
-        int sampleRate = sampleRateBuffer.get();
-        //Free the space we allocated earlier
-        stackPop();
-        stackPop();
-
-        //Find the correct OpenAL format
-        int format = -1;
-        if(channels == 1) {
-            format = AL_FORMAT_MONO16;
-        } else if(channels == 2) {
-            format = AL_FORMAT_STEREO16;
-        }
-
-        //Request space for the buffer
         bufferPointer = alGenBuffers();
-
-        //Send the data to OpenAL
-        alBufferData(bufferPointer, format, rawAudioBuffer, sampleRate);
+        load(filepath);
 
         // Generate the source pointer to play the sound
         sourcePointer = alGenSources();
@@ -52,9 +32,20 @@ public class Sound {
         alSourcei(sourcePointer, AL_BUFFER, bufferPointer);
         alSourcei(sourcePointer, AL_LOOPING, loops ? 1 : 0);
         alSourcei(sourcePointer, AL_POSITION, 0);
+    }
 
-        //Free the memory allocated by STB
-        free(rawAudioBuffer);
+    /** Reads a 16-bit mono or stereo WAV file into this sound's buffer. */
+    private void load(String filepath) {
+        try (AudioInputStream stream = AudioSystem.getAudioInputStream(new File(filepath))) {
+            AudioFormat audio = stream.getFormat();
+            byte[] bytes = stream.readAllBytes();
+            ByteBuffer data = BufferUtils.createByteBuffer(bytes.length);
+            data.put(bytes).flip();
+            int format = audio.getChannels() == 1 ? AL_FORMAT_MONO16 : AL_FORMAT_STEREO16;
+            alBufferData(bufferPointer, format, data, (int) audio.getSampleRate());
+        } catch (IOException | UnsupportedAudioFileException e) {
+            System.err.println("Could not load sound " + filepath + ": " + e.getMessage());
+        }
     }
 
     public void delete() {

@@ -22,14 +22,14 @@ public class MenuScene extends Scene {
 
     @Override
     public void init() {
-        AssetPool.getSound("assets/sounds/main-theme-overworld.ogg").stop();
-        AssetPool.getSound("assets/sounds/invincible.ogg").stop();
+        AssetPool.getSound("assets/sounds/theme.wav").stop();
+        AssetPool.getSound("assets/sounds/invincible.wav").stop();
         Window.getWindow().setColor(Constants.SKY_COLOR);
         Window window = Window.getWindow();
 
         Backdrop.scenery(this);
         if (!settings) {
-            Backdrop.title(this, "SUPER MARIO", 500, 7);
+            Backdrop.title(this, "LANTERN KEEPER", 500, 6);
             Backdrop.panel(this, 470, 230, 340, 220);
             button("Play", 355, () -> window.changeScene(1)).color(MenuButton.GREEN);
             button("Settings", 270, () -> window.changeScene(4));
@@ -43,7 +43,7 @@ public class MenuScene extends Scene {
             button("Level Editor", 370, () -> window.changeScene(0)).color(MenuButton.ORANGE);
             button("Back", 290, () -> window.changeScene(3)).color(MenuButton.GRAY);
             Backdrop.panel(this, 300, 150, 680, 100);
-            text("Move: arrows or A / D     Jump: Space / Up / W     Fireball (fire Mario only): S or Down", 207, 1.35f);
+            text("Move: arrows or A / D     Jump: Space / Up / W     Embers and beacons keep your light alive", 207, 1.35f);
             text("Esc: leave a level     M: leave the editor (saves the level)", 172, 1.35f);
         }
     }

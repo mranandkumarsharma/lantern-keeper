@@ -9,14 +9,14 @@ import com.jade.Window;
 import com.physics.Collision;
 import com.util.Constants;
 
-public class GoombaAI extends Component {
+public class MiteAI extends Component {
     private boolean goingLeft = true;
     private boolean isDead = false;
 
     private float speed = 40;
     private float deadAnimTime = 0.2f;
 
-    public GoombaAI() {
+    public MiteAI() {
 
     }
 
@@ -48,7 +48,7 @@ public class GoombaAI extends Component {
         if (isDead) return;
         if (coll.side == Collision.CollisionSide.LEFT) {
             if (coll.gameObject.getComponent(PlayerController.class) != null) coll.gameObject.getComponent(PlayerController.class).damage();
-            if (coll.gameObject.getComponent(PlayerController.class) != null && coll.gameObject.getComponent(PlayerController.class).hasStarPower()) die(false);
+            if (coll.gameObject.getComponent(PlayerController.class) != null && coll.gameObject.getComponent(PlayerController.class).hasSunSparkPower()) die(false);
 
             goingLeft = false;
         } else if (coll.side == Collision.CollisionSide.TOP && coll.gameObject.getComponent(PlayerController.class) != null) {
@@ -56,7 +56,7 @@ public class GoombaAI extends Component {
             die(true);
         } else if (coll.side == Collision.CollisionSide.RIGHT) {
             if (coll.gameObject.getComponent(PlayerController.class) != null) coll.gameObject.getComponent(PlayerController.class).damage();
-            if (coll.gameObject.getComponent(PlayerController.class) != null && coll.gameObject.getComponent(PlayerController.class).hasStarPower()) die(false);
+            if (coll.gameObject.getComponent(PlayerController.class) != null && coll.gameObject.getComponent(PlayerController.class).hasSunSparkPower()) die(false);
 
             goingLeft = true;
         }
@@ -65,11 +65,11 @@ public class GoombaAI extends Component {
     public void die(boolean spriteAnimation) {
         if (isDead) return;
         if (spriteAnimation) {
-            AssetPool.getSound("assets/sounds/stomp.ogg").play();
+            AssetPool.getSound("assets/sounds/stomp.wav").play();
             isDead = true;
             gameObject.getComponent(AnimationMachine.class).trigger("StartSquash");
         } else {
-            AssetPool.getSound("assets/sounds/kick.ogg").play();
+            AssetPool.getSound("assets/sounds/kick.wav").play();
             isDead = true;
             gameObject.transform.scale.y *= -1;
         }
@@ -77,18 +77,18 @@ public class GoombaAI extends Component {
 
     @Override
     public Component copy() {
-        return new GoombaAI();
+        return new MiteAI();
     }
 
     @Override
     public String serialize(int tabSize) {
-        return beginObjectProperty("GoombaAI", tabSize) +
+        return beginObjectProperty("MiteAI", tabSize) +
                 closeObjectProperty(tabSize);
     }
 
-    public static GoombaAI deserialize() {
+    public static MiteAI deserialize() {
         Parser.consumeEndObjectProperty();
 
-        return new GoombaAI();
+        return new MiteAI();
     }
 }
