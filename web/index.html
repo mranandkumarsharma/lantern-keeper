@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Lantern Keeper</title>
+  <meta name="description" content="A small platformer: keep your lantern lit and find the way out of the cave.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage">
+    <canvas id="game" aria-label="Lantern Keeper game"></canvas>
+
+    <section id="menu" class="screen">
+      <h1>Lantern Keeper</h1>
+      <div class="panel">
+        <button data-level="Easy" class="green">Easy</button>
+        <button data-level="Medium" class="orange">Medium</button>
+        <button data-level="Hard" class="red">Hard</button>
+        <button id="sound" class="grey">Sound: On</button>
+      </div>
+      <p class="help">Move: arrows or A / D &nbsp; Jump: Space, Up or W &nbsp; Fireball: S or Down &nbsp; Menu: Esc</p>
+    </section>
+
+    <section id="result" class="screen" hidden>
+      <h2 id="outcome"></h2>
+      <div class="panel">
+        <button id="again" class="green">Play again</button>
+        <button id="back" class="grey">Menu</button>
+      </div>
+    </section>
+
+    <div id="touch" hidden>
+      <div><button data-key="left" aria-label="Left">&#9664;</button><button data-key="right" aria-label="Right">&#9654;</button></div>
+      <div><button data-key="fire" aria-label="Fireball">&#10022;</button><button data-key="down" aria-label="Down">&#9660;</button><button data-key="jump" aria-label="Jump">&#9650;</button></div>
+    </div>
+  </main>
+  <script src="levels.js"></script>
+  <script src="sim.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -2,6 +2,7 @@ package com.jade;
 
 import com.dataStructure.Tuple;
 import com.file.Parser;
+import com.physics.BoxBounds;
 import com.physics.Physics;
 import com.renderer.Renderer;
 import com.renderer.UIRenderComponent;
@@ -98,6 +99,35 @@ public abstract class Scene {
     /** Releases what this scene holds outside the Java heap. */
     public void dispose() {
         renderer.dispose();
+    }
+
+    /** Whether a solid block covers the point (x, y) on the given layer. */
+    private boolean solidAt(float x, float y, int layer) {
+        // Tunnels are two tiles wide and high but sit in one cell, so look left and down too.
+        for (int dx = 0; dx <= 1; dx++) {
+            for (int dy = 0; dy <= 1; dy++) {
+                GameObject go = worldPartition.get(new Tuple<>(
+                        ((int) Math.floor(x / Constants.TILE_WIDTH) - dx) * Constants.TILE_WIDTH,
+                        ((int) Math.floor(y / Constants.TILE_HEIGHT) - dy) * Constants.TILE_HEIGHT, layer));
+                if (go == null) continue;
+                BoxBounds box = go.getComponent(BoxBounds.class);
+                if (box != null && box.isStatic
+                        && x < go.transform.position.x + box.getWidth() && y < go.transform.position.y + box.getHeight()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** True when something standing on the ground is about to walk off it. */
+    public boolean atLedge(GameObject walker, boolean goingLeft) {
+        float left = walker.transform.position.x;
+        float right = left + Math.abs(walker.transform.scale.x);
+        float below = walker.transform.position.y - 8;
+        int layer = walker.zIndex;
+        boolean standing = solidAt(left + 2, below, layer) || solidAt(right - 2, below, layer);
+        return standing && !solidAt(goingLeft ? left - 1 : right + 1, below, layer);
     }
 
     public void addGameObject(GameObject g) {

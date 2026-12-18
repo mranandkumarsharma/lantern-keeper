@@ -36,7 +36,13 @@ public class BeetleAI extends Component {
         contactCooldown -= dt;
 
         if (!isShell) {
-            if (goingLeft) {
+            // Walking beetles patrol; a kicked shell still slides into gaps.
+            if (Window.getScene().atLedge(gameObject, goingLeft)) {
+                if (!Window.getScene().atLedge(gameObject, !goingLeft)) {
+                    goingLeft = !goingLeft;
+                    gameObject.transform.scale.x *= -1;
+                }
+            } else if (goingLeft) {
                 this.gameObject.transform.position.x -= speed * dt;
             } else {
                 this.gameObject.transform.position.x += speed * dt;
