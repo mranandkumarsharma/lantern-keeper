@@ -112,6 +112,13 @@ public class RenderBatch implements Comparable<RenderBatch> {
         glEnableVertexAttribArray(3);
     }
 
+    /** Frees the batch's graphics memory; the Java garbage collector cannot. */
+    public void dispose() {
+        org.lwjgl.opengl.GL30.glDeleteVertexArrays(vaoID);
+        org.lwjgl.opengl.GL15.glDeleteBuffers(vboID);
+        org.lwjgl.opengl.GL15.glDeleteBuffers(eboID);
+    }
+
     public void add(SpriteRenderer spr) {
         // Get index and add renderable
         int index = this.sprites.size();

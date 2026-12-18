@@ -55,6 +55,12 @@ public class LevelScene extends Scene {
         darkness.render(lights, lantern.fuel(), beacons, lit);
     }
 
+    @Override
+    public void dispose() {
+        super.dispose();
+        if (darkness != null) darkness.dispose();
+    }
+
     private Vector3f light(GameObject go, float radius) {
         return new Vector3f(go.transform.position.x + 16 - camera.position().x,
                 go.transform.position.y + 24 - camera.position().y, radius);

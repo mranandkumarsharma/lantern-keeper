@@ -30,7 +30,16 @@ public class Renderer {
         return this.camera;
     }
 
+    public void dispose() {
+        resetLevel();
+        uiBatches.forEach(UIRenderBatch::dispose);
+        uiBatches.clear();
+        lowUIBatches.forEach(UIRenderBatch::dispose);
+        lowUIBatches.clear();
+    }
+
     public void resetLevel() {
+        batches.forEach(RenderBatch::dispose);
         batches.clear();
     }
 

@@ -16,6 +16,10 @@ public class Darkness {
     private final Shader shader = AssetPool.getShader("assets/shaders/darkness.glsl");
     private final int vao = glGenVertexArrays();
 
+    public void dispose() {
+        org.lwjgl.opengl.GL30.glDeleteVertexArrays(vao);
+    }
+
     /** @param lights x, y and radius of each light, in screen units */
     public void render(List<Vector3f> lights, float fuel, int beacons, int lit) {
         shader.use();

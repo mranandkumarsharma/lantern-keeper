@@ -11,6 +11,9 @@ import org.joml.Vector2f;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -90,6 +93,11 @@ public abstract class Scene {
             }
         }
         return result;
+    }
+
+    /** Releases what this scene holds outside the Java heap. */
+    public void dispose() {
+        renderer.dispose();
     }
 
     public void addGameObject(GameObject g) {
@@ -173,36 +181,43 @@ public abstract class Scene {
         }
     }
 
-    public void export(String filename) {
-        export(filename, LevelTemplate.difficultyOf(filename));
+    /** Saves the level. Returns false, leaving any earlier save untouched, if that fails. */
+    public boolean export(String filename) {
+        return export(filename, LevelTemplate.difficultyOf(filename));
     }
 
-    void export(String filename, String difficulty) {
+    boolean export(String filename, String difficulty) {
+        Path level = Path.of("assets/levels", filename + ".level");
+        Path unfinished = Path.of("assets/levels", filename + ".level.tmp");
         try {
-            FileOutputStream fos = new FileOutputStream("assets/levels/" + filename + ".level");
-            ZipOutputStream zos = new ZipOutputStream(fos);
-
-            zos.putNextEntry(new ZipEntry(filename + ".json"));
-
-            int i = 0;
-            for (GameObject go : gameObjects) {
-                String str = go.serialize(0);
-                if (str.compareTo("") != 0) {
-                    zos.write(str.getBytes());
-                    if (i != gameObjects.size() - 1) {
-                        zos.write(",\n".getBytes());
+            try (FileOutputStream file = new FileOutputStream(unfinished.toFile());
+                 ZipOutputStream zip = new ZipOutputStream(file)) {
+                zip.putNextEntry(new ZipEntry(filename + ".json"));
+                int i = 0;
+                for (GameObject go : gameObjects) {
+                    String str = go.serialize(0);
+                    if (str.compareTo("") != 0) {
+                        zip.write(str.getBytes());
+                        if (i != gameObjects.size() - 1) {
+                            zip.write(",\n".getBytes());
+                        }
                     }
+                    i++;
                 }
-                i++;
+                zip.closeEntry();
+                zip.setComment(difficulty);
+                zip.finish();
+                // On disk before the rename, or a power cut could leave an empty level.
+                file.getFD().sync();
             }
-
-            zos.closeEntry();
-            zos.setComment(difficulty);
-            zos.close();
-            fos.close();
-        } catch(IOException e) {
-            e.printStackTrace();
-            System.exit(-1);
+            // The old level is replaced in one step: it is never half written.
+            Files.move(unfinished, level, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            System.err.println("Could not save level " + level + ": " + e);
+            return false;
+        } finally {
+            unfinished.toFile().delete();
         }
     }
 }

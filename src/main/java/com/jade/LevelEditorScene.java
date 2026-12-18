@@ -147,14 +147,19 @@ public class LevelEditorScene extends Scene {
         hintBar.show();
 
         if (KeyListener.isKeyPressed(GLFW_KEY_LEFT_CONTROL) && KeyListener.isKeyPressed(GLFW_KEY_S)) {
-            export(Constants.CURRENT_LEVEL);
-            hint("Saved " + Constants.CURRENT_LEVEL, 2);
+            if (export(Constants.CURRENT_LEVEL)) {
+                hint("Saved " + Constants.CURRENT_LEVEL, 2);
+            } else {
+                hint("Could not save " + Constants.CURRENT_LEVEL, 5);
+            }
         }
 
         if (KeyListener.isKeyPressed(GLFW_KEY_M)) {
-            export(Constants.CURRENT_LEVEL);
-            Window.getWindow().changeScene(3);
-            return;
+            if (export(Constants.CURRENT_LEVEL)) {
+                Window.getWindow().changeScene(3);
+                return;
+            }
+            hint("Could not save " + Constants.CURRENT_LEVEL + ", so the editor stays open.", 5);
         }
 
         if (objsToDelete.size() > 0) {

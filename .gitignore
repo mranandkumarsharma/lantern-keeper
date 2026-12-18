@@ -8,3 +8,4 @@ uiLayout.zip
 *.log
 
 assets/levels/deleted/
+*.level.tmp

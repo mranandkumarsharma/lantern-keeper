@@ -108,7 +108,12 @@ public class NameScene extends Scene {
         }
 
         gameObjects.addAll(LevelTemplate.build(difficulty));
-        export(chosen, difficulty);
+        if (!export(chosen, difficulty)) {
+            gameObjects.clear();
+            problem = "Could not save that level. Try another name.";
+            redraw = true;
+            return;
+        }
         Constants.CURRENT_LEVEL = chosen;
         Window.getWindow().changeScene(0);
     }

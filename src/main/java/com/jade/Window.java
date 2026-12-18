@@ -5,6 +5,8 @@ import static org.lwjgl.openal.AL10.*;
 import com.util.Constants;
 import com.util.Time;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.prefs.Preferences;
 import org.joml.Vector4f;
 import org.lwjgl.Version;
@@ -27,6 +29,8 @@ public class Window {
 
     private static Window window = null;
     private Scene currentScene = null;
+    // Replaced scenes may still be finishing their update, so free them afterwards.
+    private final List<Scene> retired = new ArrayList<>();
     private long glfwWindow = 0L;
     private int width, height;
     private String title;
@@ -219,7 +223,12 @@ public class Window {
         alListenerf(AL_GAIN, soundOn ? 1 : 0);
     }
 
+    private void retireCurrentScene() {
+        if (currentScene != null) retired.add(currentScene);
+    }
+
     public void openLevelList(int page) {
+        retireCurrentScene();
         isInEditor = false;
         currentScene = new LevelListScene(page);
         currentScene.init();
@@ -230,6 +239,7 @@ public class Window {
         if (scene == 1) {
             sceneAfterLevel = currentScene instanceof LevelEditorScene ? 0 : 3;
         }
+        retireCurrentScene();
         switch (scene) {
             case 0:
                 isInEditor = true;
@@ -289,6 +299,8 @@ public class Window {
         if (currentScene instanceof LevelScene)
             currentScene.physics.update(dt);
         MouseListener.endFrame();
+        retired.forEach(Scene::dispose);
+        retired.clear();
     }
 
     public void setWidth(int width) {

@@ -36,11 +36,10 @@ class Toolbar {
         button("Undo", controls::undo);
         button("Redo", controls::redo);
         button("Save", MenuButton.GREEN, () -> {
-            save();
-            scene.hint("Saved " + Constants.CURRENT_LEVEL, 2);
+            if (save()) scene.hint("Saved " + Constants.CURRENT_LEVEL, 2);
         });
         button("Test", MenuButton.ORANGE, () -> {
-            save();
+            if (!save()) return;
             Window.getWindow().changeScene(1);
         });
         button("Restart", () -> {
@@ -50,15 +49,15 @@ class Toolbar {
         });
         button("Delete", MenuButton.RED, this::delete);
         button("New", () -> {
-            save();
+            if (!save()) return;
             Window.getWindow().changeScene(5);
         });
         button("Open", () -> {
-            save();
+            if (!save()) return;
             Window.getWindow().openLevelList(0);
         });
         button("Menu", () -> {
-            save();
+            if (!save()) return;
             Window.getWindow().changeScene(3);
         });
 
@@ -83,8 +82,12 @@ class Toolbar {
         return button;
     }
 
-    private void save() {
-        scene.export(Constants.CURRENT_LEVEL);
+    private boolean save() {
+        boolean saved = scene.export(Constants.CURRENT_LEVEL);
+        if (!saved) {
+            scene.hint("Could not save " + Constants.CURRENT_LEVEL + ". Your last save is unchanged.", 5);
+        }
+        return saved;
     }
 
     private void delete() {
