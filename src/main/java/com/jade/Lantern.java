@@ -4,10 +4,16 @@ package com.jade;
 public class Lantern {
     private static final float SMALLEST = 75, LARGEST = 330;
 
+    private final float burnTime;
     private float fuel = 1;
 
+    /** @param burnTime seconds a full lantern lasts */
+    public Lantern(float burnTime) {
+        this.burnTime = burnTime;
+    }
+
     public void burn(double dt) {
-        fuel = Math.max(0, fuel - (float) dt / Window.getWindow().difficulty().burnTime);
+        fuel = Math.max(0, fuel - (float) dt / burnTime);
     }
 
     public void refill(float amount) {

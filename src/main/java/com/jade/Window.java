@@ -308,12 +308,6 @@ public class Window {
                 currentScene.init();
                 currentScene.start();
                 break;
-            case 2:
-                isInEditor = false;
-                currentScene = new TestScene("Test");
-                currentScene.init();
-                currentScene.start();
-                break;
             case 5:
                 isInEditor = false;
                 currentScene = new NameScene();

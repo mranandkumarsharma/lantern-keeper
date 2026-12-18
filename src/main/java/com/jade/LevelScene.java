@@ -13,7 +13,7 @@ import com.renderer.Darkness;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE;
 
 public class LevelScene extends Scene {
-    private final Lantern lantern = new Lantern();
+    private final Lantern lantern = new Lantern(Window.getWindow().difficulty().burnTime);
     private Darkness darkness;
 
     public LevelScene(String name) {

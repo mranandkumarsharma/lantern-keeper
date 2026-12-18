@@ -7,6 +7,12 @@ seeing where you are going, and reach the exit lamp.
 
 **Play in the browser:** https://lantern-keeper-orpin.vercel.app ([docs](https://lantern-keeper-orpin.vercel.app/docs.html))
 
+![Playing a level: only the lantern lights the cave](docs/play.png)
+
+| Level select | Level editor (desktop) |
+|---|---|
+| ![Level select](docs/levels.png) | ![Level editor](docs/editor.png) |
+
 ## Run
 
 Needs JDK 21 or newer.
@@ -53,6 +59,24 @@ python3 -m http.server -d web 8765    # then open http://localhost:8765
 
 The rules in `web/sim.js` mirror the Java code; change both together. After changing art, sounds or
 levels, run `python3 tools/build_web.py`.
+
+## Tests
+
+```bash
+./gradlew test                      # Java: lantern, collisions, ledges, saving, level files
+node --test tests/web/*.test.js     # browser rules: jumping, enemies, every level can be finished
+```
+
+GitHub Actions runs both on every push, and checks that `web/` matches the game's assets.
+
+## Layout
+
+| Path | What is there |
+|---|---|
+| `src/main/java` | The desktop game and level editor |
+| `web/` | The browser version |
+| `assets/` | Sprites, sounds, shaders and levels |
+| `tools/` | Scripts that generate art and sound and build `web/` |
 
 ## Art and sound
 
